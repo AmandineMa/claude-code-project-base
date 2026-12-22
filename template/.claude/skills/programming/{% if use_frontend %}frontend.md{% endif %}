@@ -1,0 +1,298 @@
+# The frontend part: TypeScript with React
+
+In a frontend made with TypeScript and React, the rules of [the skill's main file](SKILL.md) take the forms shown here. This part also adds the rules that such a frontend needs. New frontend code is written in TypeScript, and the project's `tsconfig.json` sets `"strict": true`. The examples of this part show the screens of an invented room-booking service.
+
+## 1. Layout and imports
+
+```text
+src/logic/        the frontend's own types, and plain functions over them: no React, no network
+src/api/          one client for each API: it turns the API's data into the types of src/logic
+src/hooks/        state and effects: one hook for each piece of state that components share
+src/components/   components that show data and pass the user's actions on
+src/testing/      the setup that several test files share
+src/main.tsx      the entry point: it makes each client once and passes it down
+```
+
+`src/logic/` is the frontend's core, and the clients are its adapters. Hooks and components make up the user interface, so they hold no business rule. The imports follow these rules:
+
+- `src/logic/` imports no React, and nothing from the other folders of `src/`.
+- Only `src/api/` calls the network.
+- A component reaches an API through a hook, and never calls the network itself.
+
+The test below checks the first two rules, on each file of `src/` that is not a test. It runs with the frontend's other tests, from the project's top folder:
+
+```ts
+// src/importRule.test.ts
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+
+const files = (folder: string) =>
+  readdirSync(join("src", folder), { recursive: true, encoding: "utf8" })
+    .filter((name) => /(?<!\.test)\.tsx?$/.test(name))
+    .map((name) => ({ name: join(folder, name), text: readFileSync(join("src", folder, name), "utf8") }));
+
+test("src/logic imports no React, and nothing from the other folders of src", () => {
+  const found = files("logic").filter(({ text }) => /from ["'](react|(\.\.\/)+(api|hooks|components|testing)\/)/.test(text));
+  assert.deepEqual(found.map(({ name }) => name), []);
+});
+
+test("only src/api calls the network", () => {
+  const found = ["logic", "hooks", "components"].flatMap(files).filter(({ text }) => /\bfetch\(/.test(text));
+  assert.deepEqual(found.map(({ name }) => name), []);
+});
+```
+
+## 2. One home in a frontend
+
+- **Shared state.** Stateful logic that two components use lives in one hook.
+- **Shared markup.** Markup that two components show lives in one component.
+- **Logic.** A computation lives in a module of `src/logic/`, and its tests need no React.
+- **Types.** Each type of the frontend is written once, in `src/logic/`. A type that needs some of another type's fields derives from it, e.g., with `Pick<Booking, "room">`.
+- **Props.** The type of a component's props stands beside the component.
+- **A library for shared state.** It is a new dependency, which waits on the owner ([the skill's rule on dependencies](SKILL.md#8-dependencies)).
+
+## 3. Logic
+
+A function of `src/logic/` takes all it needs as parameters, the time zone included. Its tests then give the same result on any machine.
+
+```ts
+// src/logic/bookings.ts
+export interface Booking {
+  room: string;
+  start: Date;
+  end: Date;
+}
+
+export function roomsInUse(bookings: Booking[], at: Date): string[] {
+  const inUse = bookings.filter((booking) => booking.start <= at && at < booking.end);
+  return [...new Set(inUse.map((booking) => booking.room))].sort();
+}
+
+export function timeRange(booking: Booking, timeZone: string): string {
+  const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone });
+  return `${time.format(booking.start)} to ${time.format(booking.end)}`;
+}
+```
+
+The tests of these examples use the test runner that comes with Node, `node:test`. The test data that several test files use lives in `src/testing/`:
+
+```ts
+// src/testing/bookings.ts
+import type { Booking } from "../logic/bookings";
+
+export function booking(room: string, from: string, to: string): Booking {
+  return { room, start: new Date(`2030-01-07T${from}:00Z`), end: new Date(`2030-01-07T${to}:00Z`) };
+}
+```
+
+```ts
+// src/logic/bookings.test.ts
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { booking } from "../testing/bookings";
+import { type Booking, roomsInUse, timeRange } from "./bookings";
+
+test("the rooms in use at nine, for none, one and several bookings", () => {
+  const nine = new Date("2030-01-07T09:00:00Z");
+  const cases: [Booking[], string[]][] = [
+    [[], []],
+    [[booking("A", "09:00", "10:00")], ["A"]],
+    [[booking("B", "08:00", "09:30"), booking("A", "09:00", "10:00"), booking("C", "08:00", "09:00")], ["A", "B"]],
+  ];
+  for (const [bookings, expected] of cases) assert.deepEqual(roomsInUse(bookings, nine), expected);
+});
+
+test("a time range is shown in the time zone it is given", () => {
+  assert.equal(timeRange(booking("A", "09:00", "10:30"), "UTC"), "09:00 to 10:30");
+  assert.equal(timeRange(booking("A", "09:00", "10:30"), "Asia/Tokyo"), "18:00 to 19:30");
+});
+```
+
+## 4. The client of an API
+
+The client takes the `fetch` function as a parameter, so its tests pass a stand-in. It checks each answer at the edge, and turns the service's names into the frontend's types. Each failure becomes an `ApiError`, with the original error as its `cause`.
+
+```ts
+// src/api/bookings.ts
+import type { Booking } from "../logic/bookings";
+
+export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
+
+export class ApiError extends Error {}
+
+function toBooking(row: unknown): Booking {
+  const { room_id, from, to } = (row ?? {}) as Record<string, unknown>;
+  const start = new Date(String(from));
+  const end = new Date(String(to));
+  if (typeof room_id !== "string" || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    throw new ApiError(`a booking needs room_id as text, and from and to as times; got ${JSON.stringify(row)}`);
+  }
+  return { room: room_id, start, end };
+}
+
+export function bookingsClient(baseUrl: string, fetchFn: Fetch = fetch) {
+  async function get(path: string): Promise<unknown> {
+    const response = await fetchFn(baseUrl + path).catch((error: unknown) => {
+      throw new ApiError(`GET ${path}: the service could not be reached`, { cause: error });
+    });
+    if (!response.ok) throw new ApiError(`GET ${path}: the service answered ${response.status}`);
+    return response.json().catch((error: unknown) => {
+      throw new ApiError(`GET ${path}: the answer cannot be read`, { cause: error });
+    });
+  }
+
+  return {
+    async bookingsFor(room: string): Promise<Booking[]> {
+      const path = `/rooms/${encodeURIComponent(room)}/bookings`;
+      const rows = await get(path);
+      if (!Array.isArray(rows)) throw new ApiError(`GET ${path}: the answer is not a list`);
+      return rows.map(toBooking);
+    },
+  };
+}
+
+export type BookingsClient = ReturnType<typeof bookingsClient>;
+```
+
+A test of asynchronous code is an `async` function that awaits its result, and `assert.rejects` checks a promise that must fail:
+
+```ts
+// src/api/bookings.test.ts
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { booking } from "../testing/bookings";
+import { ApiError, bookingsClient, type Fetch } from "./bookings";
+
+const answer = (body: string, status = 200): Fetch => async () => new Response(body, { status });
+const down: Fetch = async () => {
+  throw new TypeError("network down");
+};
+
+test("the service's names become a booking", async () => {
+  const urls: string[] = [];
+  const fetchFn: Fetch = async (url) => {
+    urls.push(url);
+    return new Response(JSON.stringify([{ room_id: "A", from: "2030-01-07T09:00:00Z", to: "2030-01-07T10:00:00Z" }]));
+  };
+  assert.deepEqual(await bookingsClient("https://bookings.example", fetchFn).bookingsFor("A"), [booking("A", "09:00", "10:00")]);
+  assert.deepEqual(urls, ["https://bookings.example/rooms/A/bookings"]);
+});
+
+test("each failure of the service becomes an ApiError", async () => {
+  const cases = [
+    down,
+    answer("[]", 503),
+    answer("<html>"),
+    answer('{"error": "no such room"}'),
+    answer('[{"room_id": "A", "from": "soon", "to": "later"}]'),
+    answer('[{"from": "2030-01-07T09:00:00Z", "to": "2030-01-07T10:00:00Z"}]'),
+  ];
+  for (const fetchFn of cases) {
+    await assert.rejects(bookingsClient("https://bookings.example", fetchFn).bookingsFor("A"), ApiError);
+  }
+});
+```
+
+## 5. Hooks and components
+
+A hook holds state and effects. The hook below loads the bookings of a room through the client it is given. It drops an answer that arrives after its room has changed.
+
+```ts
+// src/hooks/useBookings.ts
+import { useEffect, useState } from "react";
+import type { BookingsClient } from "../api/bookings";
+import type { Booking } from "../logic/bookings";
+
+export type Loaded<T> = { state: "loading" } | { state: "failed"; message: string } | { state: "ready"; data: T };
+
+export function useBookings(client: BookingsClient, room: string): Loaded<Booking[]> {
+  const [result, setResult] = useState<Loaded<Booking[]>>({ state: "loading" });
+  useEffect(() => {
+    let current = true;
+    setResult({ state: "loading" });
+    client.bookingsFor(room).then(
+      (data) => {
+        if (current) setResult({ state: "ready", data });
+      },
+      (error: unknown) => {
+        if (current) setResult({ state: "failed", message: error instanceof Error ? error.message : String(error) });
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [client, room]);
+  return result;
+}
+```
+
+A test of a hook, or of a component that uses one, needs a document object in the test runner. Where the suite has none, adding one is a new dependency, which waits on the owner. Until then, the hook stays thin. Each computation goes into `src/logic/`, where its tests need no document.
+
+A component that shows data takes the data as props, and calls no client. Its test renders it to text with `renderToStaticMarkup`, with no browser:
+
+```tsx
+// src/components/BookingList.tsx
+import { type Booking, timeRange } from "../logic/bookings";
+
+export function BookingList({ bookings, timeZone }: { bookings: Booking[]; timeZone: string }) {
+  if (bookings.length === 0) return <p>No bookings.</p>;
+  return (
+    <ul>
+      {bookings.map((booking) => (
+        <li key={`${booking.room} ${booking.start.toISOString()}`}>{`Room ${booking.room}, ${timeRange(booking, timeZone)}`}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+```tsx
+// src/components/BookingList.test.tsx
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { Booking } from "../logic/bookings";
+import { booking } from "../testing/bookings";
+import { BookingList } from "./BookingList";
+
+test("the list shows each booking, or says that there is none", () => {
+  const a = booking("A", "09:00", "10:00");
+  const b = booking("B", "10:00", "11:30");
+  const cases: [Booking[], string][] = [
+    [[], "<p>No bookings.</p>"],
+    [[a], "<ul><li>Room A, 09:00 to 10:00</li></ul>"],
+    [[a, b], "<ul><li>Room A, 09:00 to 10:00</li><li>Room B, 10:00 to 11:30</li></ul>"],
+  ];
+  for (const [bookings, html] of cases) {
+    assert.equal(renderToStaticMarkup(<BookingList bookings={bookings} timeZone="UTC" />), html);
+  }
+});
+```
+
+A component that joins a hook to the markup holds no logic of its own:
+
+```tsx
+// src/components/RoomBookings.tsx
+import type { BookingsClient } from "../api/bookings";
+import { useBookings } from "../hooks/useBookings";
+import { BookingList } from "./BookingList";
+
+type Props = { client: BookingsClient; room: string; timeZone: string };
+
+export function RoomBookings({ client, room, timeZone }: Props) {
+  const bookings = useBookings(client, room);
+  if (bookings.state === "loading") return <p>Loading the bookings of room {room}.</p>;
+  if (bookings.state === "failed") return <p role="alert">{bookings.message}</p>;
+  return <BookingList bookings={bookings.data} timeZone={timeZone} />;
+}
+```
+
+## 6. The frontend's checks
+
+The project's suite, `tools/suite.json`, lists the frontend's commands:
+
+1. the type check, `tsc --noEmit`, which reads the project's `tsconfig.json`;
+2. the frontend's tests, the test of the import rule ([section 1](#1-layout-and-imports)) among them;
+3. its lint, where the project has one.

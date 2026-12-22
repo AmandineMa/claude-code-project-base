@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""check_card.py: plain-words check of a saved card or a message to the owner.
+
+It flags what a message to the owner may not hold, even with its meaning in the same
+sentence (records/RULES.md, section 2): codes and abbreviations, references to other cards,
+sections, lines or rows, and internal names in backticks. The detection itself lives in
+tools/detect_codes.py, which the stop hook .claude/hooks/stop_guard.py also calls; its
+allow list and its other editable lists are there. This script keeps what is a card's own:
+the card's form, the pre-flight answers and the long-sentence warning. A number put before
+a question ("Card 4, question 1.2") is read like the rest of the text, so it is flagged
+as the question hook flags it. The check that a lean gives its reason lives in
+tools/lean_check.py, which the plan check and the question hook also call; its docstring
+gives the test and its limit.
+
+Usage: python3 tools/check_card.py FILE [FILE ...]
+
+FILE is a card, as JSON: work/<task>/cards/CARD_<name>.json, with work/ standing for the
+project's work folder, which may lie in its private folder (tools/project_paths.py):
+  {"questions": [{"question", "header", "multiSelect", "options": [{"label", "description"}]}],
+   "pf5": [...]}
+  "questions" is the payload put to the owner, exactly as the AskUserQuestion tool takes it.
+  "pf5" holds the pre-flight answers of a proposal: one entry per question, in the order
+  of "questions", each with the fields "prior_art" (the search run and what it found, the
+  owner's recorded words, preferences and principles included), "goal", "single" (one decision, one
+  lean), "narrowing" and "reversal". A card whose "pf5" is missing or incomplete is
+  flagged PF5. A question that asks no lean (e.g., how to go on) gives "no lean" in each field,
+  and holds "(no recommendation)" in its question text, which the question hook reads.
+  The lean: the option whose label holds "(recommended)". Its description must say why it
+  beats another option, by naming one of the question's other options or by a comparison
+  ("than", "instead of" ...). A question with no option so marked, or whose lean gives no
+  such reason, is flagged LEAN, unless it asks no lean in both ways above.
+  "glossed", a field of earlier cards, listed codes said to carry their meaning in their
+  sentence, and let them pass. A gloss lets no code pass now: each of its entries is
+  flagged GLOSSED, so an old card fails with that reason, and the code itself is flagged
+  where the card uses it. An empty list passes.
+Or FILE is a message, as plain text or Markdown. Its comment <!-- glossed: TOKEN, TOKEN -->,
+the message form of the same list, is flagged GLOSSED for each token, in the same way.
+
+Exit 0: FILE passes. Exit 1: a flag to rewrite. Exit 2: a bad input, or the
+detector tools/detect_codes.py or tools/lean_check.py cannot be loaded.
+Sentences over 25 words are printed as warnings (W) and do not fail the check.
+"""
+import importlib.util
+import json
+import pathlib
+import re
+import sys
+
+DETECTOR = pathlib.Path(__file__).resolve().parent / "detect_codes.py"
+LEAN_CHECK = pathlib.Path(__file__).resolve().parent / "lean_check.py"
+GLOSSED = ("a gloss lets no code pass: no internal code \"even with its meaning beside it\" (records/RULES.md, "
+           "section 2); write it in plain words and drop the entry")
+PF5_KEYS = ("prior_art", "goal", "single", "narrowing", "reversal")
+detector = None   # the shared detector of codes, loaded when the script runs
+lean = None       # the shared check that a lean gives its reason, loaded when the script runs
+
+
+def load_module(name, path):
+    """A shared module, loaded from its file, with no bytecode written beside it."""
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def load_detector():
+    return load_module("detect_codes", DETECTOR)
+
+
+def check_glossed(field, glossed, flags):
+    """GLOSSED for each entry of a card's "glossed" field or of a message's comment: no gloss lets a code pass."""
+    for tok in glossed if isinstance(glossed, list) else [glossed]:
+        if tok not in (None, ""):
+            flags.append((field, "GLOSSED", tok, GLOSSED))
+
+
+def check_text(field, text, flags, warnings):
+    for sent in detector.sentences(text):
+        for kind, tok in detector.codes(sent):
+            flags.append((field, kind, tok, sent))
+        words = len(re.findall(r"\S+", sent))
+        if words > 25:
+            warnings.append((field, words, sent))
+
+
+def check_card(card, flags, warnings):
+    qs = card["questions"]
+    check_glossed("glossed", card.get("glossed"), flags)
+    pf5 = card.get("pf5")
+    if not isinstance(pf5, list) or len(pf5) != len(qs):
+        n = len(pf5) if isinstance(pf5, list) else 0
+        flags.append(("card", "PF5", "pf5", f"pre-flight answers: {n} entries for {len(qs)} questions"))
+    else:
+        for i, entry in enumerate(pf5, 1):
+            entry = entry if isinstance(entry, dict) else {}
+            missing = [k for k in PF5_KEYS if not str(entry.get(k, "")).strip()]
+            if missing:
+                flags.append((f"q{i}", "PF5", ",".join(missing), "pre-flight answers missing"))
+    for i, q in enumerate(qs, 1):
+        entry = pf5[i - 1] if isinstance(pf5, list) and len(pf5) == len(qs) else None
+        for field, tok, why in lean.card_question(q, entry):
+            flags.append((f"q{i}.{field}", "LEAN", tok, why))
+        check_text(f"q{i}.question", q["question"], flags, warnings)
+        check_text(f"q{i}.header", q["header"], flags, warnings)
+        for j, o in enumerate(q.get("options", []), 1):
+            check_text(f"q{i}.option{j}.label", o["label"], flags, warnings)
+            check_text(f"q{i}.option{j}.description", o["description"], flags, warnings)
+
+
+def check_file(path):
+    try:
+        raw = open(path, encoding="utf-8").read()
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"{path}: unreadable ({e})")
+        return 2
+    flags, warnings = [], []
+    if path.endswith(".json"):
+        try:
+            card = json.loads(raw)
+            check_card(card, flags, warnings)
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
+            print(f"{path}: not a card ({type(e).__name__}: {e})")
+            return 2
+    else:
+        m = re.search(r"<!--\s*glossed:\s*(.*?)-->", raw)
+        check_glossed("message", [x.strip() for x in m.group(1).split(",")] if m else [], flags)
+        body = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
+        body = re.sub(r"(?m)^(#+\s*)\d+(?:\.\d+)*\.?\s", r"\1", body)   # a heading's own number is not a reference
+        check_text("message", body, flags, warnings)
+    for field, kind, tok, sent in flags:
+        print(f"{path}: {kind} {tok!r} in {field}: {sent.strip()[:160]}")
+    for field, n, sent in warnings:
+        print(f"{path}: W {n} words in {field}: {sent.strip()[:120]}")
+    print(f"{path}: flags {len(flags)}, warnings {len(warnings)}")
+    return 1 if flags else 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print(__doc__)
+        sys.exit(2)
+    try:
+        detector = load_detector()
+    except Exception as e:   # the detector missing or broken: never a pass
+        print(f"check_card.py: the detector {DETECTOR} cannot be loaded ({type(e).__name__}: {e})")
+        sys.exit(2)
+    try:
+        lean = load_module("lean_check", LEAN_CHECK)
+    except Exception as e:   # the lean check missing or broken: never a pass
+        print(f"check_card.py: the lean check {LEAN_CHECK} cannot be loaded ({type(e).__name__}: {e})")
+        sys.exit(2)
+    sys.exit(max(check_file(p) for p in sys.argv[1:]))

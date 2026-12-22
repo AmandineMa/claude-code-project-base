@@ -1,0 +1,9 @@
+# To-do
+
+Next, first: run the skill `project-setup` with the owner.
+
+What this file holds: `records/RULES.md`, section 8.1. How each row is written, and when it is deleted: the skill `close`, section 3. Owner: `O` is the owner, `C` is Claude.
+
+| ID | Item | Owner | Status | Branch | Next step | Done when |
+|----|------|-------|--------|--------|-----------|-----------|
+| T1 | Fill `CLAUDE.md` with this project's purpose, homes and the owner's preferences | O + C | open | - | the skill `project-setup` | `CLAUDE.md` has no "None recorded yet" line |

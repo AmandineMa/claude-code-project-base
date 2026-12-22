@@ -1,0 +1,27 @@
+# CI for {{ project_name }}: the lint of skills, agents, settings and the files the base
+# renders, the guards on permissions and hooks, and the tests of the tools and hooks.
+# Actions are pinned to commit hashes; the token is read only.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, guards and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install pytest
+      - run: python3 tools/lint_skills.py
+      - run: python3 tools/security_guards.py
+      - run: python3 -m pytest -q

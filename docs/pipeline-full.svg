@@ -1,0 +1,717 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="5451" viewBox="0 0 960 5451" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" role="img" aria-labelledby="t d">
+<title id="t">The pipeline with every option on</title>
+<desc id="d">Full tracking, the check level full and the question check full, with saved work orders and the principles register on; no private folder.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606A"/></marker>
+<marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#23804A"/></marker>
+</defs>
+<rect x="0" y="0" width="960" height="5451" fill="#FFFFFF"/>
+<text x="24" y="36" text-anchor="start" fill="#1F2328" font-size="20" font-weight="700">The pipeline with every option on</text>
+<text x="24" y="60" text-anchor="start" fill="#57606A" font-size="13">Full tracking, the check level full and the question check full, with saved work orders and the principles register on; no private folder.</text>
+<text x="24" y="78" text-anchor="start" fill="#57606A" font-size="13">The defaults are full tracking, the check level full and saved work orders; the question check is light, and the principles register is off.</text>
+<rect x="16.0" y="96.0" width="132.0" height="46.0" rx="6" fill="#FFF1D6" stroke="#B86E00" stroke-width="2"/>
+<text x="82.0" y="116" text-anchor="middle" fill="#1F2328" font-size="14" font-weight="700">The owner</text>
+<text x="82.0" y="134" text-anchor="middle" fill="#57606A" font-size="13">approves each plan</text>
+<rect x="170.0" y="96.0" width="196.0" height="46.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="2"/>
+<text x="268.0" y="116" text-anchor="middle" fill="#1F2328" font-size="14" font-weight="700">Hooks and scripts</text>
+<text x="268.0" y="134" text-anchor="middle" fill="#57606A" font-size="13">run outside the model</text>
+<rect x="392.0" y="96.0" width="268.0" height="46.0" rx="6" fill="#DDEBFB" stroke="#2563A8" stroke-width="2"/>
+<text x="526.0" y="116" text-anchor="middle" fill="#1F2328" font-size="14" font-weight="700">The coordinator</text>
+<text x="526.0" y="134" text-anchor="middle" fill="#57606A" font-size="13">the main Claude session</text>
+<rect x="716.0" y="96.0" width="228.0" height="46.0" rx="6" fill="#EEF0F3" stroke="#5B6672" stroke-width="2"/>
+<text x="830.0" y="116" text-anchor="middle" fill="#1F2328" font-size="14" font-weight="700">Records</text>
+<text x="830.0" y="134" text-anchor="middle" fill="#57606A" font-size="13">files in the repository</text>
+<text x="24.0" y="170.0" text-anchor="start" fill="#57606A" font-size="13" xml:space="preserve"><tspan font-weight="700">Words used in the boxes below</tspan></text>
+<g data-id="g00">
+<rect x="16.0" y="180.0" width="302.7" height="50.0" rx="6" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" data-box="g00"/>
+<text x="26.0" y="201.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">brief</tspan>: the file that is an agent&#x27;s whole</text>
+<text x="26.0" y="219.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">instruction</text>
+</g>
+<g data-id="g01">
+<rect x="328.7" y="180.0" width="302.7" height="50.0" rx="6" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" data-box="g01"/>
+<text x="338.7" y="201.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">lean</tspan>: the recommended option, with why</text>
+<text x="338.7" y="219.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">it beats the next best</text>
+</g>
+<g data-id="g02">
+<rect x="641.3" y="180.0" width="302.7" height="50.0" rx="6" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" data-box="g02"/>
+<text x="651.3" y="201.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">ruling</tspan>: a decision of the owner</text>
+</g>
+<g data-id="g10">
+<rect x="16.0" y="240.0" width="302.7" height="50.0" rx="6" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" data-box="g10"/>
+<text x="26.0" y="261.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">remarks</tspan>: the owner&#x27;s earlier words, listed</text>
+<text x="26.0" y="279.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">from the job records</text>
+</g>
+<g data-id="g11">
+<rect x="328.7" y="240.0" width="302.7" height="50.0" rx="6" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" data-box="g11"/>
+<text x="338.7" y="261.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">delta</tspan> <tspan font-weight="700">check</tspan>: a check of the changed lines</text>
+<text x="338.7" y="279.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">only</text>
+</g>
+<g data-id="g12">
+<rect x="641.3" y="240.0" width="302.7" height="50.0" rx="6" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" data-box="g12"/>
+<text x="651.3" y="261.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">milestone</tspan>: e.g., a day&#x27;s end or a delivery</text>
+</g>
+<g data-id="g20">
+<rect x="16.0" y="300.0" width="302.7" height="50.0" rx="6" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" data-box="g20"/>
+<text x="26.0" y="321.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">work</tspan> <tspan font-weight="700">order</tspan>: a job&#x27;s plan as a file, which</text>
+<text x="26.0" y="339.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">each launch is checked against</text>
+</g>
+<g data-id="g21">
+<rect x="328.7" y="300.0" width="302.7" height="50.0" rx="6" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" data-box="g21"/>
+<text x="338.7" y="321.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">standing</tspan> <tspan font-weight="700">leave</tspan>: a permission the owner</text>
+<text x="338.7" y="339.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">gave once, for each later time</text>
+</g>
+<g data-id="g22">
+<rect x="641.3" y="300.0" width="302.7" height="50.0" rx="6" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.5" data-box="g22"/>
+<text x="651.3" y="321.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">GATE:</tspan> <tspan font-weight="700">CLEAN</tspan>: the gate found nothing to</text>
+<text x="651.3" y="339.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">fix</text>
+</g>
+<line x1="16" y1="364.0" x2="944" y2="364.0" stroke="#D0D7DE" stroke-width="1"/>
+<text x="24" y="384.0" text-anchor="start" fill="#57606A" font-size="13" font-weight="700">1   Session start</text>
+<g data-id="o1">
+<rect x="16.0" y="416.0" width="132.0" height="44.0" rx="6" fill="#FFF1D6" stroke="#B86E00" stroke-width="1.5" data-box="o1"/>
+<text x="82.0" y="440.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">Opens a session</text>
+</g>
+<g data-id="h1">
+<rect x="170.0" y="394.0" width="196.0" height="320.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h1"/>
+<text x="180.0" y="415.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Session</tspan> <tspan font-weight="700">start</tspan></text>
+<text x="180.0" y="433.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">session_start.py</tspan> runs</text>
+<text x="180.0" y="451.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">tools/start.py</tspan> and prints</text>
+<text x="180.0" y="469.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">its lines: the branch,</text>
+<text x="180.0" y="487.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">brought up to date; the</text>
+<text x="180.0" y="505.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">pipeline the session</text>
+<text x="180.0" y="523.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">loaded; a newer base; the</text>
+<text x="180.0" y="541.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">checks, e.g., of the agent</text>
+<text x="180.0" y="559.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">types; whether a passing</text>
+<text x="180.0" y="577.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">run of the suite tested this</text>
+<text x="180.0" y="595.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">content; the first line of</text>
+<text x="180.0" y="613.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the state file: what to do</text>
+<text x="180.0" y="631.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">first. It starts the session&#x27;s</text>
+<text x="180.0" y="649.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">record. After a restart, it</text>
+<text x="180.0" y="667.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">lists the agents and the</text>
+<text x="180.0" y="685.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">runs of the suite that the</text>
+<text x="180.0" y="703.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">restart stopped.</text>
+</g>
+<g data-id="c1">
+<rect x="392.0" y="394.0" width="268.0" height="176.0" rx="6" fill="#DDEBFB" stroke="#2563A8" stroke-width="1.5" data-box="c1"/>
+<text x="402.0" y="415.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">The</tspan> <tspan font-weight="700">coordinator</tspan> <tspan font-weight="700">session</tspan> Claude</text>
+<text x="402.0" y="433.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">Code loads <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">CLAUDE.md</tspan> and the rules</text>
+<text x="402.0" y="451.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">file it imports. The coordinator reads</text>
+<text x="402.0" y="469.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">only what its first step needs, moves</text>
+<text x="402.0" y="487.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the project folder to <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">main</tspan> if the</text>
+<text x="402.0" y="505.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">session started on another branch,</text>
+<text x="402.0" y="523.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">relaunches what a restart stopped,</text>
+<text x="402.0" y="541.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">then tells the owner where things</text>
+<text x="402.0" y="559.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">stand.</text>
+</g>
+<g data-id="r1">
+<rect x="716.0" y="394.0" width="228.0" height="194.0" rx="6" fill="#EEF0F3" stroke="#5B6672" stroke-width="1.5" data-box="r1"/>
+<text x="726.0" y="415.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">CLAUDE.md</tspan>, which imports</text>
+<text x="726.0" y="433.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">records/RULES.md</tspan></text>
+<text x="726.0" y="451.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">records/STATE.md</tspan>, the state file</text>
+<text x="726.0" y="469.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">records/BACKLOG.json</tspan>, the</text>
+<text x="726.0" y="487.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">to-do table, kept by <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">backlog.py</tspan></text>
+<text x="726.0" y="505.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the job record: the owner&#x27;s</text>
+<text x="726.0" y="523.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">words and its latest entries</text>
+<text x="726.0" y="541.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the last session&#x27;s closing entry</text>
+<text x="726.0" y="559.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">this session&#x27;s record, which</text>
+<text x="726.0" y="577.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">start.py</tspan> starts</text>
+</g>
+<path d="M148.0,438.0 L168.0,438.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M366.0,482.0 L390.0,482.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M716.0,482.0 L662.0,482.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="689.0" y="477.0" text-anchor="middle" fill="#57606A" font-size="12">read</text>
+<line x1="16" y1="728.0" x2="944" y2="728.0" stroke="#D0D7DE" stroke-width="1"/>
+<text x="24" y="748.0" text-anchor="start" fill="#57606A" font-size="13" font-weight="700">2   A request becomes a job</text>
+<g data-id="o2a">
+<rect x="16.0" y="758.0" width="132.0" height="68.0" rx="6" fill="#FFF1D6" stroke="#B86E00" stroke-width="1.5" data-box="o2a"/>
+<text x="82.0" y="776.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">Gives a task, or</text>
+<text x="82.0" y="794.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">a ruling: a</text>
+<text x="82.0" y="812.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">decision</text>
+</g>
+<g data-id="o2b">
+<rect x="16.0" y="858.0" width="132.0" height="158.0" rx="6" fill="#FFF1D6" stroke="#B86E00" stroke-width="1.5" data-box="o2b"/>
+<text x="82.0" y="876.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">Approves the</text>
+<text x="82.0" y="894.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">plan, saved as a</text>
+<text x="82.0" y="912.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">work order, on</text>
+<text x="82.0" y="930.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">the question</text>
+<text x="82.0" y="948.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">form: the</text>
+<text x="82.0" y="966.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">question carries</text>
+<text x="82.0" y="984.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">the plan&#x27;s</text>
+<text x="82.0" y="1002.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">fingerprint</text>
+</g>
+<g data-id="o2c">
+<rect x="16.0" y="1026.0" width="132.0" height="50.0" rx="6" fill="#FFF1D6" stroke="#B86E00" stroke-width="1.5" data-box="o2c"/>
+<text x="82.0" y="1044.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">Approves an</text>
+<text x="82.0" y="1062.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">outline first</text>
+</g>
+<g data-id="h2">
+<rect x="170.0" y="758.0" width="196.0" height="104.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h2"/>
+<text x="180.0" y="779.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Each</tspan> <tspan font-weight="700">prompt</tspan></text>
+<text x="180.0" y="797.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">context_watch.py</tspan> gives</text>
+<text x="180.0" y="815.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the size of the session&#x27;s</text>
+<text x="180.0" y="833.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">context, and warns when</text>
+<text x="180.0" y="851.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">it grows large</text>
+</g>
+<g data-id="h2b">
+<rect x="170.0" y="1088.0" width="196.0" height="86.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h2b"/>
+<text x="180.0" y="1109.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">owner_message.py</tspan> adds a</text>
+<text x="180.0" y="1127.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">note when the owner says</text>
+<text x="180.0" y="1145.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">they are leaving or lost, or</text>
+<text x="180.0" y="1163.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">asks what a word means</text>
+</g>
+<g data-id="c2">
+<rect x="392.0" y="758.0" width="268.0" height="416.0" rx="6" fill="#DDEBFB" stroke="#2563A8" stroke-width="1.5" data-box="c2"/>
+<text x="402.0" y="779.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Plans</tspan> <tspan font-weight="700">the</tspan> <tspan font-weight="700">job</tspan> in its job record: the</text>
+<text x="402.0" y="797.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">inputs, who does what, each check</text>
+<text x="402.0" y="815.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">and its size, the cost. Each lean, the</text>
+<text x="402.0" y="833.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">option recommended with its reason,</text>
+<text x="402.0" y="851.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">is weighed against the owner&#x27;s</text>
+<text x="402.0" y="869.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">preferences in <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">CLAUDE.md</tspan> and the</text>
+<text x="402.0" y="887.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">principles register. Saves the plan as</text>
+<text x="402.0" y="905.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">a work order, and pastes its printout</text>
+<text x="402.0" y="923.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">in the chat right before the approval&#x27;s</text>
+<text x="402.0" y="941.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">question. A document whose parts</text>
+<text x="402.0" y="959.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the owner has not yet seen starts</text>
+<text x="402.0" y="977.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">with an outline of them.</text>
+</g>
+<g data-id="r2a">
+<rect x="716.0" y="758.0" width="228.0" height="86.0" rx="6" fill="#EEF0F3" stroke="#5B6672" stroke-width="1.5" data-box="r2a"/>
+<text x="726.0" y="779.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">work/&lt;task&gt;/JOB_&lt;task&gt;.md</tspan>,</text>
+<text x="726.0" y="797.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the job record: the owner&#x27;s</text>
+<text x="726.0" y="815.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">words verbatim, the plan, each</text>
+<text x="726.0" y="833.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">launch, each ruling</text>
+</g>
+<g data-id="r2b">
+<rect x="716.0" y="854.0" width="228.0" height="50.0" rx="6" fill="#EEF0F3" stroke="#5B6672" stroke-width="1.5" stroke-dasharray="6 4" data-box="r2b"/>
+<text x="726.0" y="875.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">records/PRINCIPLES.md</tspan>, the</text>
+<text x="726.0" y="893.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">owner&#x27;s principles</text>
+</g>
+<g data-id="r2c">
+<rect x="716.0" y="914.0" width="228.0" height="68.0" rx="6" fill="#EEF0F3" stroke="#5B6672" stroke-width="1.5" stroke-dasharray="6 4" data-box="r2c"/>
+<text x="726.0" y="935.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">work/&lt;task&gt;/PLAN_&lt;task&gt;.json</tspan>,</text>
+<text x="726.0" y="953.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the work order, checked by</text>
+<text x="726.0" y="971.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">check_plan.py</tspan></text>
+</g>
+<path d="M148.0,792.0 L168.0,792.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M366.0,810.0 L390.0,810.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M366.0,1131.0 L390.0,1131.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M660.0,801.0 L714.0,801.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="687.0" y="796.0" text-anchor="middle" fill="#57606A" font-size="12">writes</text>
+<path d="M392.0,937.0 L150.0,937.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="271.0" y="932.0" text-anchor="middle" fill="#57606A" font-size="12">the plan and its cost</text>
+<path d="M392.0,1051.0 L150.0,1051.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="271.0" y="1046.0" text-anchor="middle" fill="#57606A" font-size="12">the outline</text>
+<path d="M716.0,879.0 L662.0,879.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="689.0" y="874.0" text-anchor="middle" fill="#57606A" font-size="12">read</text>
+<path d="M660.0,948.0 L714.0,948.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="687.0" y="943.0" text-anchor="middle" fill="#57606A" font-size="12">saves</text>
+<line x1="16" y1="1188.0" x2="944" y2="1188.0" stroke="#D0D7DE" stroke-width="1"/>
+<text x="24" y="1208.0" text-anchor="start" fill="#57606A" font-size="13" font-weight="700">3   A question to the owner</text>
+<g data-id="o3">
+<rect x="16.0" y="1226.0" width="132.0" height="582.0" rx="6" fill="#FFF1D6" stroke="#B86E00" stroke-width="1.5" data-box="o3"/>
+<text x="82.0" y="1474.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">Answers. An</text>
+<text x="82.0" y="1492.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">answer that</text>
+<text x="82.0" y="1510.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">names or clearly</text>
+<text x="82.0" y="1528.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">accepts an</text>
+<text x="82.0" y="1546.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">option decides: a</text>
+<text x="82.0" y="1564.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">ruling.</text>
+</g>
+<g data-id="h3q">
+<rect x="170.0" y="1218.0" width="196.0" height="176.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h3q"/>
+<text x="180.0" y="1239.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Before</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">question</tspan></text>
+<text x="180.0" y="1257.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">check_question_hook.py</tspan></text>
+<text x="180.0" y="1275.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">refuses a question that</text>
+<text x="180.0" y="1293.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">holds an internal code, a</text>
+<text x="180.0" y="1311.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">lean without its reason, a</text>
+<text x="180.0" y="1329.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">question already answered</text>
+<text x="180.0" y="1347.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">in the task, or an approval</text>
+<text x="180.0" y="1365.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">of a plan put before its</text>
+<text x="180.0" y="1383.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">printout</text>
+</g>
+<g data-id="h3a">
+<rect x="170.0" y="1404.0" width="196.0" height="86.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" stroke-dasharray="6 4" data-box="h3a"/>
+<text x="180.0" y="1425.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">check_card_hook.py</tspan> lets</text>
+<text x="180.0" y="1443.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">through only a question</text>
+<text x="180.0" y="1461.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">that a saved, checked card</text>
+<text x="180.0" y="1479.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">holds</text>
+</g>
+<g data-id="h3b">
+<rect x="170.0" y="1500.0" width="196.0" height="158.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h3b"/>
+<text x="180.0" y="1521.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">After</tspan> <tspan font-weight="700">an</tspan> <tspan font-weight="700">answer</tspan></text>
+<text x="180.0" y="1539.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">answer_not_option.py</tspan></text>
+<text x="180.0" y="1557.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">adds a note for the</text>
+<text x="180.0" y="1575.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">coordinator beside an</text>
+<text x="180.0" y="1593.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">answer that names no</text>
+<text x="180.0" y="1611.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">option. The coordinator</text>
+<text x="180.0" y="1629.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">answers a question, then</text>
+<text x="180.0" y="1647.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">asks again.</text>
+</g>
+<g data-id="h3c">
+<rect x="170.0" y="1668.0" width="196.0" height="140.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h3c"/>
+<text x="180.0" y="1689.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">after_card.py</tspan> writes each</text>
+<text x="180.0" y="1707.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">question and its answer</text>
+<text x="180.0" y="1725.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">into the job record, word</text>
+<text x="180.0" y="1743.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">for word, and records the</text>
+<text x="180.0" y="1761.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">approval of a plan whose</text>
+<text x="180.0" y="1779.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">fingerprint the question</text>
+<text x="180.0" y="1797.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">carries</text>
+</g>
+<g data-id="c3">
+<rect x="392.0" y="1218.0" width="268.0" height="590.0" rx="6" fill="#DDEBFB" stroke="#2563A8" stroke-width="1.5" data-box="c3"/>
+<text x="402.0" y="1239.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Asks</tspan> <tspan font-weight="700">each</tspan> <tspan font-weight="700">question</tspan>: one decision,</text>
+<text x="402.0" y="1257.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">with a lean. With the question check</text>
+<text x="402.0" y="1275.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">full, it saves each question as a saved</text>
+<text x="402.0" y="1293.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">card first, and a fresh agent checks</text>
+<text x="402.0" y="1311.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the card&#x27;s facts.</text>
+</g>
+<g data-id="r3">
+<rect x="716.0" y="1218.0" width="228.0" height="68.0" rx="6" fill="#EEF0F3" stroke="#5B6672" stroke-width="1.5" stroke-dasharray="6 4" data-box="r3"/>
+<text x="726.0" y="1239.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">work/&lt;task&gt;/cards/</tspan></text>
+<text x="726.0" y="1257.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">CARD_&lt;name&gt;.json</tspan>, checked by</text>
+<text x="726.0" y="1275.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">check_card.py</tspan></text>
+</g>
+<path d="M392.0,1306.0 L368.0,1306.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M170.0,1310.0 L150.0,1310.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M392.0,1447.0 L368.0,1447.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M170.0,1447.0 L150.0,1447.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M148.0,1579.0 L168.0,1579.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M366.0,1579.0 L390.0,1579.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M660.0,1252.0 L714.0,1252.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="687.0" y="1247.0" text-anchor="middle" fill="#57606A" font-size="12">saves</text>
+<path d="M148.0,1738.0 L168.0,1738.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="16" y1="1822.0" x2="944" y2="1822.0" stroke="#D0D7DE" stroke-width="1"/>
+<text x="24" y="1842.0" text-anchor="start" fill="#57606A" font-size="13" font-weight="700">4   A job&#x27;s agents</text>
+<g data-id="o4">
+<rect x="16.0" y="2695.0" width="132.0" height="122.0" rx="6" fill="#FFF1D6" stroke="#B86E00" stroke-width="1.5" data-box="o4"/>
+<text x="82.0" y="2713.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">Approves any</text>
+<text x="82.0" y="2731.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">change to a</text>
+<text x="82.0" y="2749.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">document&#x27;s</text>
+<text x="82.0" y="2767.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">parts, e.g.,</text>
+<text x="82.0" y="2785.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">merging two</text>
+<text x="82.0" y="2803.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">parts</text>
+</g>
+<g data-id="h4a">
+<rect x="170.0" y="1852.0" width="196.0" height="248.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h4a"/>
+<text x="180.0" y="1873.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Before</tspan> <tspan font-weight="700">an</tspan> <tspan font-weight="700">agent</tspan> <tspan font-weight="700">launch</tspan></text>
+<text x="180.0" y="1891.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">guard_launch.py</tspan>: one of</text>
+<text x="180.0" y="1909.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the project&#x27;s agent types,</text>
+<text x="180.0" y="1927.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">and no model; a brief that</text>
+<text x="180.0" y="1945.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">says which part of each</text>
+<text x="180.0" y="1963.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">record its agent reads; no</text>
+<text x="180.0" y="1981.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">first launch before the</text>
+<text x="180.0" y="1999.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">session&#x27;s record. Claude</text>
+<text x="180.0" y="2017.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">Code&#x27;s two read-only</text>
+<text x="180.0" y="2035.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">agents need no brief;</text>
+<text x="180.0" y="2053.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">another of its types needs</text>
+<text x="180.0" y="2071.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the owner&#x27;s words naming</text>
+<text x="180.0" y="2089.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">it</text>
+</g>
+<g data-id="h4b">
+<rect x="170.0" y="2110.0" width="196.0" height="176.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h4b"/>
+<text x="180.0" y="2131.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">check_relaunch_hook.py</tspan>:</text>
+<text x="180.0" y="2149.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">an agent stopped by a</text>
+<text x="180.0" y="2167.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">restart of the session goes</text>
+<text x="180.0" y="2185.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">on from its notes and its</text>
+<text x="180.0" y="2203.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">transcript. It refuses a</text>
+<text x="180.0" y="2221.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">brief not in the commit the</text>
+<text x="180.0" y="2239.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">launch names, and, once,</text>
+<text x="180.0" y="2257.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">a brief launched again</text>
+<text x="180.0" y="2275.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">after its agent returned</text>
+</g>
+<g data-id="h4c">
+<rect x="170.0" y="2296.0" width="196.0" height="104.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" stroke-dasharray="6 4" data-box="h4c"/>
+<text x="180.0" y="2317.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">check_plan_hook.py</tspan>: the</text>
+<text x="180.0" y="2335.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">approved work order</text>
+<text x="180.0" y="2353.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">names the brief and its</text>
+<text x="180.0" y="2371.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">agent type, and has not</text>
+<text x="180.0" y="2389.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">changed since its approval</text>
+</g>
+<g data-id="h4d">
+<rect x="170.0" y="2410.0" width="196.0" height="122.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h4d"/>
+<text x="180.0" y="2431.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">After</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">web</tspan> <tspan font-weight="700">search</tspan></text>
+<text x="180.0" y="2449.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">web_search_notice.py</tspan></text>
+<text x="180.0" y="2467.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">adds a note: a fact from a</text>
+<text x="180.0" y="2485.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">search is used only once</text>
+<text x="180.0" y="2503.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">its page is opened and</text>
+<text x="180.0" y="2521.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">read</text>
+</g>
+<g data-id="h4e">
+<rect x="170.0" y="2542.0" width="196.0" height="104.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h4e"/>
+<text x="180.0" y="2563.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">When</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">verifier</tspan> <tspan font-weight="700">writes</tspan></text>
+<text x="180.0" y="2581.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">guard_checker_writes.py</tspan></text>
+<text x="180.0" y="2599.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">refuses each edit by a</text>
+<text x="180.0" y="2617.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">verifier, and each file it</text>
+<text x="180.0" y="2635.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">writes but its report</text>
+</g>
+<g data-id="h4f">
+<rect x="170.0" y="2656.0" width="196.0" height="68.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h4f"/>
+<text x="180.0" y="2677.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">After</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">launch</tspan></text>
+<text x="180.0" y="2695.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">after_agent.py</tspan> writes the</text>
+<text x="180.0" y="2713.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">launch into the job record</text>
+</g>
+<g data-id="h4g">
+<rect x="170.0" y="2812.0" width="196.0" height="86.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h4g"/>
+<text x="180.0" y="2833.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">When</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">reader</tspan> <tspan font-weight="700">reads</tspan></text>
+<text x="180.0" y="2851.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">guard_read.py</tspan> keeps a</text>
+<text x="180.0" y="2869.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">reader to what its brief</text>
+<text x="180.0" y="2887.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">gives it</text>
+</g>
+<g data-id="h4h">
+<rect x="170.0" y="2908.0" width="196.0" height="176.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h4h"/>
+<text x="180.0" y="2929.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">When</tspan> <tspan font-weight="700">an</tspan> <tspan font-weight="700">agent</tspan> <tspan font-weight="700">stops</tspan></text>
+<text x="180.0" y="2947.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">agent_return.py</tspan> refuses</text>
+<text x="180.0" y="2965.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">its hand-back once if its</text>
+<text x="180.0" y="2983.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">report is missing or fails its</text>
+<text x="180.0" y="3001.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">checks. When the agent</text>
+<text x="180.0" y="3019.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">has finished, it commits</text>
+<text x="180.0" y="3037.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the files the agent wrote</text>
+<text x="180.0" y="3055.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">on <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">wip/&lt;task&gt;</tspan>, and leaves</text>
+<text x="180.0" y="3073.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">a note to file the report</text>
+</g>
+<g data-id="c4">
+<rect x="392.0" y="1852.0" width="268.0" height="548.0" rx="6" fill="#DDEBFB" stroke="#2563A8" stroke-width="1.5" data-box="c4"/>
+<text x="402.0" y="1873.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Writes</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">brief</tspan> <tspan font-weight="700">per</tspan> <tspan font-weight="700">agent</tspan>: a file that</text>
+<text x="402.0" y="1891.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">is the agent&#x27;s whole instruction. For a</text>
+<text x="402.0" y="1909.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">document others read, the briefs of</text>
+<text x="402.0" y="1927.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the writer and its checks carry the</text>
+<text x="402.0" y="1945.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">owner&#x27;s earlier remarks: their words,</text>
+<text x="402.0" y="1963.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">listed from the job records.</text>
+<text x="402.0" y="1981.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Launches</tspan> <tspan font-weight="700">each</tspan> <tspan font-weight="700">agent</tspan> by its agent</text>
+<text x="402.0" y="1999.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">type, with no model named. After</text>
+<text x="402.0" y="2017.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">each return, runs the suite in the</text>
+<text x="402.0" y="2035.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">background with <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">run_suite.py</tspan>.</text>
+</g>
+<g data-id="ag">
+<rect x="392.0" y="2410.0" width="268.0" height="622.0" rx="6" fill="#F8F3FD" stroke="#7A45B0" stroke-width="1.5" data-box="ag"/>
+<text x="402.0" y="2431.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Fresh</tspan> <tspan font-weight="700">agents</tspan>, each by its agent</text>
+<text x="402.0" y="2449.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">type</text>
+<g data-id="ag1">
+<rect x="404.0" y="2458.0" width="244.0" height="86.0" rx="6" fill="#EFE3FA" stroke="#7A45B0" stroke-width="1.5" data-box="ag1"/>
+<text x="414.0" y="2479.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">1. <tspan font-weight="700">Maker</tspan>: a writer makes</text>
+<text x="414.0" y="2497.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">documents, templates or code; a</text>
+<text x="414.0" y="2515.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">builder makes scripts, checks,</text>
+<text x="414.0" y="2533.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">hooks and generated files</text>
+</g>
+<g data-id="ag2">
+<rect x="404.0" y="2558.0" width="244.0" height="50.0" rx="6" fill="#EFE3FA" stroke="#7A45B0" stroke-width="1.5" data-box="ag2"/>
+<text x="414.0" y="2579.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">2. <tspan font-weight="700">Verifier</tspan>: checks the work</text>
+<text x="414.0" y="2597.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">against its sources; it cannot edit</text>
+</g>
+<g data-id="ag3">
+<rect x="404.0" y="2622.0" width="244.0" height="68.0" rx="6" fill="#EFE3FA" stroke="#7A45B0" stroke-width="1.5" data-box="ag3"/>
+<text x="414.0" y="2643.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">3. <tspan font-weight="700">Reader</tspan>: reads a document</text>
+<text x="414.0" y="2661.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">others read as its reader would,</text>
+<text x="414.0" y="2679.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">with no sources</text>
+</g>
+<g data-id="ag4">
+<rect x="404.0" y="2704.0" width="244.0" height="104.0" rx="6" fill="#EFE3FA" stroke="#7A45B0" stroke-width="1.5" data-box="ag4"/>
+<text x="414.0" y="2725.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">4. One <tspan font-weight="700">correction</tspan> round, set in</text>
+<text x="414.0" y="2743.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the plan; a further one only for a</text>
+<text x="414.0" y="2761.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">finding of the kinds the rules</text>
+<text x="414.0" y="2779.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">name, e.g., one that changes a</text>
+<text x="414.0" y="2797.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">check&#x27;s overall result, its verdict</text>
+</g>
+<g data-id="ag5">
+<rect x="404.0" y="2822.0" width="244.0" height="68.0" rx="6" fill="#EFE3FA" stroke="#7A45B0" stroke-width="1.5" data-box="ag5"/>
+<text x="414.0" y="2843.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">5. <tspan font-weight="700">Delta</tspan> <tspan font-weight="700">check</tspan>: checks the</text>
+<text x="414.0" y="2861.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">corrected lines only, with a reader</text>
+<text x="414.0" y="2879.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">of its own</text>
+</g>
+<path d="M526.0,2544.0 L526.0,2557.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M526.0,2608.0 L526.0,2621.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M526.0,2690.0 L526.0,2703.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M526.0,2808.0 L526.0,2821.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="402.0" y="2911.0" text-anchor="start" fill="#57606A" font-size="13" xml:space="preserve">The agent types are defined in</text>
+<text x="402.0" y="2929.0" text-anchor="start" fill="#57606A" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">.claude/agents/</tspan>. Shown: the check</text>
+<text x="402.0" y="2947.0" text-anchor="start" fill="#57606A" font-size="13" xml:space="preserve">level full; a lighter level runs fewer of</text>
+<text x="402.0" y="2965.0" text-anchor="start" fill="#57606A" font-size="13" xml:space="preserve">these agents, and at the level maker,</text>
+<text x="402.0" y="2983.0" text-anchor="start" fill="#57606A" font-size="13" xml:space="preserve">the coordinator runs the tests, the</text>
+<text x="402.0" y="3001.0" text-anchor="start" fill="#57606A" font-size="13" xml:space="preserve">lint and the close-out gate in their</text>
+<text x="402.0" y="3019.0" text-anchor="start" fill="#57606A" font-size="13" xml:space="preserve">place.</text>
+</g>
+<g data-id="r4a">
+<rect x="716.0" y="1852.0" width="228.0" height="68.0" rx="6" fill="#EEF0F3" stroke="#5B6672" stroke-width="1.5" data-box="r4a"/>
+<text x="726.0" y="1873.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">The</tspan> <tspan font-weight="700">job</tspan> <tspan font-weight="700">records</tspan>:</text>
+<text x="726.0" y="1891.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">list_owner_remarks.py</tspan> lists the</text>
+<text x="726.0" y="1909.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">owner&#x27;s earlier remarks</text>
+</g>
+<g data-id="r4b">
+<rect x="716.0" y="1930.0" width="228.0" height="50.0" rx="6" fill="#EEF0F3" stroke="#5B6672" stroke-width="1.5" data-box="r4b"/>
+<text x="726.0" y="1951.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">work/&lt;task&gt;/briefs/</tspan></text>
+<text x="726.0" y="1969.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">BRIEF_&lt;name&gt;.md</tspan></text>
+</g>
+<g data-id="r4c">
+<rect x="716.0" y="2531.0" width="228.0" height="104.0" rx="6" fill="#EEF0F3" stroke="#5B6672" stroke-width="1.5" data-box="r4c"/>
+<text x="726.0" y="2552.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">work/&lt;task&gt;/reports/</tspan>: each</text>
+<text x="726.0" y="2570.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">agent&#x27;s report, checked by</text>
+<text x="726.0" y="2588.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">scripts when it is filed; each</text>
+<text x="726.0" y="2606.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">finding applied, declined or</text>
+<text x="726.0" y="2624.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">parked</text>
+</g>
+<path d="M526.0,2400.0 L526.0,2409.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M366.0,1976.0 L390.0,1976.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,2198.0 L390.0,2198.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M716.0,1886.0 L662.0,1886.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="689.0" y="1881.0" text-anchor="middle" fill="#57606A" font-size="12">remarks</text>
+<path d="M660.0,1955.0 L714.0,1955.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="687.0" y="1950.0" text-anchor="middle" fill="#57606A" font-size="12">writes</text>
+<path d="M366.0,2348.0 L390.0,2348.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,2471.0 L390.0,2471.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,2594.0 L390.0,2594.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,2690.0 L390.0,2690.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,2855.0 L390.0,2855.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,2970.0 L390.0,2970.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M660.0,2583.0 L714.0,2583.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="687.0" y="2578.0" text-anchor="middle" fill="#57606A" font-size="12">reports</text>
+<path d="M392.0,2756.0 L150.0,2756.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="271.0" y="2751.0" text-anchor="middle" fill="#57606A" font-size="12">a change to the parts</text>
+<line x1="16" y1="3098.0" x2="944" y2="3098.0" stroke="#D0D7DE" stroke-width="1"/>
+<text x="24" y="3118.0" text-anchor="start" fill="#57606A" font-size="13" font-weight="700">5   Each command and each edit</text>
+<g data-id="h5a">
+<rect x="170.0" y="3128.0" width="196.0" height="356.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h5a"/>
+<text x="180.0" y="3149.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Before</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">command</tspan></text>
+<text x="180.0" y="3167.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">guard_git.py</tspan>: no forced</text>
+<text x="180.0" y="3185.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">push, no commit or push</text>
+<text x="180.0" y="3203.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">by an agent, no sweeping</text>
+<text x="180.0" y="3221.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">commit, no commit,</text>
+<text x="180.0" y="3239.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">merge, pull or push hidden</text>
+<text x="180.0" y="3257.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">by a pipe or run in the</text>
+<text x="180.0" y="3275.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">background; no commit,</text>
+<text x="180.0" y="3293.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">push, merge or pull on a</text>
+<text x="180.0" y="3311.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">branch other than <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">main</tspan>,</text>
+<text x="180.0" y="3329.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">wip/</tspan> or <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">hold/</tspan>; no first</text>
+<text x="180.0" y="3347.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">commit before the</text>
+<text x="180.0" y="3365.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">session&#x27;s record; no</text>
+<text x="180.0" y="3383.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">commit of the rules file</text>
+<text x="180.0" y="3401.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">before each changed line</text>
+<text x="180.0" y="3419.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">is shown; no merge into</text>
+<text x="180.0" y="3437.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">main</tspan>, or push of it, that no</text>
+<text x="180.0" y="3455.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">passing run of the suite</text>
+<text x="180.0" y="3473.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">tested</text>
+</g>
+<g data-id="h5b">
+<rect x="170.0" y="3494.0" width="196.0" height="86.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h5b"/>
+<text x="180.0" y="3515.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">guard_bash.py</tspan>: no <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">copier</tspan></text>
+<text x="180.0" y="3533.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">update</tspan> on <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">main</tspan>; no run of</text>
+<text x="180.0" y="3551.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the whole suite by hand,</text>
+<text x="180.0" y="3569.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">which <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">run_suite.py</tspan> runs</text>
+</g>
+<g data-id="h5c">
+<rect x="170.0" y="3590.0" width="196.0" height="122.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h5c"/>
+<text x="180.0" y="3611.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">guard_commit_message.py</tspan>:</text>
+<text x="180.0" y="3629.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">no link to the Claude</text>
+<text x="180.0" y="3647.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">session in a commit</text>
+<text x="180.0" y="3665.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">message, which anyone</text>
+<text x="180.0" y="3683.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">who reads the repository</text>
+<text x="180.0" y="3701.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">sees</text>
+</g>
+<g data-id="h5d">
+<rect x="170.0" y="3722.0" width="196.0" height="104.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h5d"/>
+<text x="180.0" y="3743.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Before</tspan> <tspan font-weight="700">an</tspan> <tspan font-weight="700">edit</tspan></text>
+<text x="180.0" y="3761.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">guard_files.py</tspan>: no hand</text>
+<text x="180.0" y="3779.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">edit of</text>
+<text x="180.0" y="3797.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">.copier-answers.yml</tspan> and</text>
+<text x="180.0" y="3815.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the to-do table</text>
+</g>
+<g data-id="h5e">
+<rect x="170.0" y="3836.0" width="196.0" height="122.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h5e"/>
+<text x="180.0" y="3857.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Before</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">skill&#x27;s</tspan> <tspan font-weight="700">act</tspan></text>
+<text x="180.0" y="3875.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">guard_skill.py</tspan>: the first</text>
+<text x="180.0" y="3893.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">act of a kind is refused</text>
+<text x="180.0" y="3911.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">once while its skill is not</text>
+<text x="180.0" y="3929.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">opened, e.g., a merge</text>
+<text x="180.0" y="3947.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">before <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">close</tspan></text>
+</g>
+<g data-id="h5f">
+<rect x="170.0" y="3968.0" width="196.0" height="86.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h5f"/>
+<text x="180.0" y="3989.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">After</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">commit</tspan></text>
+<text x="180.0" y="4007.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">after_bash.py</tspan> lists each</text>
+<text x="180.0" y="4025.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">file of it that no command</text>
+<text x="180.0" y="4043.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">named</text>
+</g>
+<g data-id="h5g">
+<rect x="170.0" y="4064.0" width="196.0" height="104.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h5g"/>
+<text x="180.0" y="4085.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">After</tspan> <tspan font-weight="700">an</tspan> <tspan font-weight="700">edit</tspan></text>
+<text x="180.0" y="4103.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">after_write.py</tspan> adds a</text>
+<text x="180.0" y="4121.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">note, e.g., after a brief:</text>
+<text x="180.0" y="4139.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">check its facts before the</text>
+<text x="180.0" y="4157.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">launch</text>
+</g>
+<g data-id="h5h">
+<rect x="170.0" y="4178.0" width="196.0" height="68.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h5h"/>
+<text x="180.0" y="4199.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">After</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">refused</tspan> <tspan font-weight="700">fetch</tspan></text>
+<text x="180.0" y="4217.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">after_fetch.py</tspan> runs the</text>
+<text x="180.0" y="4235.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">robots check</text>
+</g>
+<g data-id="c5">
+<rect x="392.0" y="3128.0" width="268.0" height="1118.0" rx="6" fill="#DDEBFB" stroke="#2563A8" stroke-width="1.5" data-box="c5"/>
+<text x="402.0" y="3149.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Runs</tspan> <tspan font-weight="700">commands</tspan> <tspan font-weight="700">and</tspan> <tspan font-weight="700">edits</tspan> <tspan font-weight="700">files</tspan>,</text>
+<text x="402.0" y="3167.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">as its agents do. A hook refuses what</text>
+<text x="402.0" y="3185.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the rules forbid, with its reason.</text>
+</g>
+<path d="M366.0,3306.0 L390.0,3306.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,3537.0 L390.0,3537.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,3651.0 L390.0,3651.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,3774.0 L390.0,3774.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,3897.0 L390.0,3897.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,4011.0 L390.0,4011.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,4116.0 L390.0,4116.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,4212.0 L390.0,4212.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<line x1="16" y1="4260.0" x2="944" y2="4260.0" stroke="#D0D7DE" stroke-width="1"/>
+<text x="24" y="4280.0" text-anchor="start" fill="#57606A" font-size="13" font-weight="700">6   Each reply</text>
+<g data-id="o6">
+<rect x="16.0" y="4300.0" width="132.0" height="44.0" rx="6" fill="#FFF1D6" stroke="#B86E00" stroke-width="1.5" data-box="o6"/>
+<text x="82.0" y="4324.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">Reads the reply</text>
+</g>
+<g data-id="h6">
+<rect x="170.0" y="4290.0" width="196.0" height="248.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h6"/>
+<text x="180.0" y="4311.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">End</tspan> <tspan font-weight="700">of</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">reply</tspan></text>
+<text x="180.0" y="4329.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">stop_guard.py</tspan> looks for</text>
+<text x="180.0" y="4347.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">eleven kinds of fault, e.g.,</text>
+<text x="180.0" y="4365.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">a web address cited but</text>
+<text x="180.0" y="4383.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">never opened, or a</text>
+<text x="180.0" y="4401.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">question put outside the</text>
+<text x="180.0" y="4419.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">question form. On a fault</text>
+<text x="180.0" y="4437.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">of substance, it sends the</text>
+<text x="180.0" y="4455.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">reply back to the</text>
+<text x="180.0" y="4473.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">coordinator; a fault of</text>
+<text x="180.0" y="4491.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">wording alone waits, as a</text>
+<text x="180.0" y="4509.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">reminder, for the owner&#x27;s</text>
+<text x="180.0" y="4527.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">next message.</text>
+</g>
+<g data-id="h6b">
+<rect x="170.0" y="4548.0" width="196.0" height="104.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h6b"/>
+<text x="180.0" y="4569.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">After</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">file</tspan> <tspan font-weight="700">is</tspan> <tspan font-weight="700">sent</tspan></text>
+<text x="180.0" y="4587.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">after_send.py</tspan> records it,</text>
+<text x="180.0" y="4605.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">and adds a note when it</text>
+<text x="180.0" y="4623.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">was not checked in its</text>
+<text x="180.0" y="4641.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">version</text>
+</g>
+<g data-id="c6">
+<rect x="392.0" y="4290.0" width="268.0" height="362.0" rx="6" fill="#DDEBFB" stroke="#2563A8" stroke-width="1.5" data-box="c6"/>
+<text x="402.0" y="4311.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Replies</tspan> <tspan font-weight="700">to</tspan> <tspan font-weight="700">the</tspan> <tspan font-weight="700">owner</tspan>: the point</text>
+<text x="402.0" y="4329.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">first, in plain words. A reply sent back</text>
+<text x="402.0" y="4347.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">is written again, with its fault fixed.</text>
+</g>
+<path d="M392.0,4322.0 L368.0,4322.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M170.0,4322.0 L150.0,4322.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M366.0,4374.0 L390.0,4374.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M366.0,4600.0 L390.0,4600.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<line x1="16" y1="4666.0" x2="944" y2="4666.0" stroke="#D0D7DE" stroke-width="1"/>
+<text x="24" y="4686.0" text-anchor="start" fill="#57606A" font-size="13" font-weight="700">7   The close, at each milestone, e.g., a day&#x27;s end</text>
+<g data-id="o7">
+<rect x="16.0" y="4892.0" width="132.0" height="50.0" rx="6" fill="#FFF1D6" stroke="#B86E00" stroke-width="1.5" data-box="o7"/>
+<text x="82.0" y="4910.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">Is told what was</text>
+<text x="82.0" y="4928.0" text-anchor="middle" fill="#1F2328" font-size="13" xml:space="preserve">merged</text>
+</g>
+<g data-id="h7">
+<rect x="170.0" y="4788.0" width="196.0" height="122.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h7"/>
+<text x="180.0" y="4809.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">The</tspan> <tspan font-weight="700">close-out</tspan> <tspan font-weight="700">gate</tspan></text>
+<text x="180.0" y="4827.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">tools/closeout.py</tspan> checks</text>
+<text x="180.0" y="4845.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the records and the files; it</text>
+<text x="180.0" y="4863.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">writes nothing. It holds the</text>
+<text x="180.0" y="4881.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">close while an agent or</text>
+<text x="180.0" y="4899.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the suite still runs</text>
+</g>
+<g data-id="h7b">
+<rect x="170.0" y="5041.0" width="196.0" height="158.0" rx="6" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5" data-box="h7b"/>
+<text x="180.0" y="5062.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Before</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">fresh</tspan> <tspan font-weight="700">session</tspan></text>
+<text x="180.0" y="5080.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">opens</tspan></text>
+<text x="180.0" y="5098.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">guard_session_effort.py</tspan>:</text>
+<text x="180.0" y="5116.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">an effort level set; the</text>
+<text x="180.0" y="5134.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">closing session&#x27;s model</text>
+<text x="180.0" y="5152.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">and level, or those</text>
+<text x="180.0" y="5170.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">next_session.py</tspan> recorded</text>
+<text x="180.0" y="5188.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">from the owner&#x27;s words</text>
+</g>
+<g data-id="c7a">
+<rect x="392.0" y="4696.0" width="268.0" height="140.0" rx="6" fill="#DDEBFB" stroke="#2563A8" stroke-width="1.5" data-box="c7a"/>
+<text x="402.0" y="4717.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Closes</tspan>: acts on the findings of each</text>
+<text x="402.0" y="4735.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">check filed since the last close,</text>
+<text x="402.0" y="4753.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">records the owner&#x27;s words, checks</text>
+<text x="402.0" y="4771.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">each retry that passed after a hook&#x27;s</text>
+<text x="402.0" y="4789.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">refusal, and each hook&#x27;s faults and</text>
+<text x="402.0" y="4807.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">skips (<tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">hook_log.py</tspan> <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">counts</tspan>), brings</text>
+<text x="402.0" y="4825.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the records up to date</text>
+</g>
+<g data-id="c7b">
+<rect x="392.0" y="4850.0" width="268.0" height="68.0" rx="6" fill="#DDEBFB" stroke="#2563A8" stroke-width="1.5" data-box="c7b"/>
+<text x="402.0" y="4871.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Runs</tspan> <tspan font-weight="700">the</tspan> <tspan font-weight="700">gate</tspan> and fixes each</text>
+<text x="402.0" y="4889.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">finding, until it prints <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">GATE:</tspan> <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">CLEAN</tspan>: the</text>
+<text x="402.0" y="4907.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">gate found nothing to fix</text>
+</g>
+<g data-id="c7c">
+<rect x="392.0" y="4932.0" width="268.0" height="140.0" rx="6" fill="#DDEBFB" stroke="#2563A8" stroke-width="1.5" data-box="c7c"/>
+<text x="402.0" y="4953.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">git</tspan>: commits and pushes the work on</text>
+<text x="402.0" y="4971.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">wip/&lt;task&gt;</tspan>, the tracking files on <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">main</tspan>.</text>
+<text x="402.0" y="4989.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">Merges the checked work into <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">main</tspan></text>
+<text x="402.0" y="5007.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">once a passing run of the suite tested</text>
+<text x="402.0" y="5025.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">it, with no question: the rules give</text>
+<text x="402.0" y="5043.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">these merges the owner&#x27;s standing</text>
+<text x="402.0" y="5061.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">leave.</text>
+</g>
+<g data-id="c7d">
+<rect x="392.0" y="5086.0" width="268.0" height="68.0" rx="6" fill="#DDEBFB" stroke="#2563A8" stroke-width="1.5" data-box="c7d"/>
+<text x="402.0" y="5107.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Opens</tspan> <tspan font-weight="700">a</tspan> <tspan font-weight="700">fresh</tspan> <tspan font-weight="700">session</tspan> while the</text>
+<text x="402.0" y="5125.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">owner is away, when its context</text>
+<text x="402.0" y="5143.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">degrades</text>
+</g>
+<g data-id="r7">
+<rect x="716.0" y="4696.0" width="228.0" height="104.0" rx="6" fill="#EEF0F3" stroke="#5B6672" stroke-width="1.5" data-box="r7"/>
+<text x="726.0" y="4717.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">records/STATE.md</tspan> and</text>
+<text x="726.0" y="4735.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">records/STATE_HISTORY.md</tspan></text>
+<text x="726.0" y="4753.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">records/BACKLOG.json</tspan></text>
+<text x="726.0" y="4771.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">records/sessions/</tspan></text>
+<text x="726.0" y="4789.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">SESSION_&lt;date&gt;.md</tspan></text>
+</g>
+<path d="M526.0,4836.0 L526.0,4849.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M526.0,4918.0 L526.0,4931.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M526.0,5072.0 L526.0,5085.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M660.0,4748.0 L714.0,4748.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="687.0" y="4743.0" text-anchor="middle" fill="#57606A" font-size="12">updates</text>
+<path d="M366.0,4880.0 L390.0,4880.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<path d="M392.0,4937.0 L150.0,4937.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="271.0" y="4932.0" text-anchor="middle" fill="#57606A" font-size="12">what was merged</text>
+<path d="M366.0,5120.0 L390.0,5120.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<rect x="16.0" y="5217.0" width="928.0" height="108.0" rx="6" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.2"/>
+<text x="28.0" y="5239.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Skills</tspan>, in <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">.claude/skills/</tspan>: each loads in full only when its kind of work comes up</text>
+<rect x="28.0" y="5253.0" width="101.4" height="26" rx="13" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.2"/>
+<text x="78.7" y="5270.0" text-anchor="middle" fill="#1F2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">coordinator</text>
+<rect x="143.4" y="5253.0" width="108.6" height="26" rx="13" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.2"/>
+<text x="197.7" y="5270.0" text-anchor="middle" fill="#1F2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">verification</text>
+<rect x="266.0" y="5253.0" width="58.1" height="26" rx="13" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.2"/>
+<text x="295.1" y="5270.0" text-anchor="middle" fill="#1F2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">build</text>
+<rect x="338.1" y="5253.0" width="101.4" height="26" rx="13" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.2"/>
+<text x="388.8" y="5270.0" text-anchor="middle" fill="#1F2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">programming</text>
+<rect x="453.5" y="5253.0" width="58.1" height="26" rx="13" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.2"/>
+<text x="482.6" y="5270.0" text-anchor="middle" fill="#1F2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">close</text>
+<rect x="525.6" y="5253.0" width="115.8" height="26" rx="13" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.2"/>
+<text x="583.5" y="5270.0" text-anchor="middle" fill="#1F2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">plain-writing</text>
+<rect x="655.5" y="5253.0" width="108.6" height="26" rx="13" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.2"/>
+<text x="709.8" y="5270.0" text-anchor="middle" fill="#1F2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">web-research</text>
+<rect x="778.1" y="5253.0" width="115.8" height="26" rx="13" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.2"/>
+<text x="836.0" y="5270.0" text-anchor="middle" fill="#1F2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">project-setup</text>
+<rect x="28.0" y="5287.0" width="101.4" height="26" rx="13" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.2"/>
+<text x="78.7" y="5304.0" text-anchor="middle" fill="#1F2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">base-update</text>
+<rect x="143.4" y="5287.0" width="58.1" height="26" rx="13" fill="#FFFFFF" stroke="#8C959F" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="172.5" y="5304.0" text-anchor="middle" fill="#1F2328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">cards</text>
+<text x="24.0" y="5358.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve"><tspan font-weight="700">Legend</tspan></text>
+<rect x="100.0" y="5345.0" width="22.0" height="16.0" rx="3" fill="#FFF1D6" stroke="#B86E00" stroke-width="1.5"/>
+<text x="130.0" y="5358.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the owner and their decisions</text>
+<rect x="349.0" y="5345.0" width="22.0" height="16.0" rx="3" fill="#DDEBFB" stroke="#2563A8" stroke-width="1.5"/>
+<text x="379.0" y="5358.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">the coordinator</text>
+<rect x="505.1" y="5345.0" width="22.0" height="16.0" rx="3" fill="#EFE3FA" stroke="#7A45B0" stroke-width="1.5"/>
+<text x="535.1" y="5358.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">fresh agents</text>
+<rect x="642.2" y="5345.0" width="22.0" height="16.0" rx="3" fill="#DEF3E4" stroke="#23804A" stroke-width="1.5"/>
+<text x="672.2" y="5358.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">hooks and scripts</text>
+<rect x="812.3" y="5345.0" width="22.0" height="16.0" rx="3" fill="#EEF0F3" stroke="#5B6672" stroke-width="1.5"/>
+<text x="842.3" y="5358.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">records</text>
+<rect x="100" y="5373.0" width="22" height="16" rx="3" fill="#FFFFFF" stroke="#57606A" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="130.0" y="5386.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">an option, switched on here</text>
+<path d="M341.1,5381.0 L385.1,5381.0" fill="none" stroke="#23804A" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#h)"/>
+<text x="395.1" y="5386.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">a hook or script acts on this step</text>
+<path d="M638.1,5381.0 L682.1,5381.0" fill="none" stroke="#57606A" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="692.1" y="5386.0" text-anchor="start" fill="#1F2328" font-size="13" xml:space="preserve">work, reading, writing</text>
+<text x="24.0" y="5414.0" text-anchor="start" fill="#57606A" font-size="13" xml:space="preserve">Hooks run outside the model, each at the moment that <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">.claude/settings.json</tspan> sets for it.</text>
+<text x="24.0" y="5432.0" text-anchor="start" fill="#57606A" font-size="13" xml:space="preserve">They cost tokens only when they send text back into the session.</text>
+</svg>

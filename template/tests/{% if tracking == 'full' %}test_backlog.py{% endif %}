@@ -1,0 +1,472 @@
+"""Tests of tools/backlog.py on copies in a temporary folder; the real table and history
+are not touched. Each fault the check must catch is planted once."""
+import contextlib
+import copy
+import io
+import json
+import pathlib
+import shlex
+import subprocess
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import backlog  # noqa: E402
+
+OWN = {"_about": "test", "statuses": ["open", "in progress", "waiting"], "owners": ["owner", "coordinator"]}
+ADD = ["add", "--title", "a new row", "--owner", "coordinator", "--source", "records/RULES.md", "--at", "section 1",
+       "--for", "v1.0.0"]
+
+
+def row(i, status="open", waits=()):
+    return {"id": i, "title": f"row {i}", "owner": "coordinator", "status": status, "waits_on": list(waits),
+            "source": "records/RULES.md", "at": "section 1", "for": "v1.0.0"}
+
+
+def run(argv):
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        code = backlog.main(argv)
+    return code, buf.getvalue()
+
+
+@pytest.fixture(autouse=True)
+def no_outer_repository(tmp_path, monkeypatch):
+    """git looks for a repository no higher than the test's own folder, so a table there lies in no
+    git repository unless the test makes one."""
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+
+
+@pytest.fixture
+def own(tmp_path):
+    """A table and a history of the test's own, with a source file; returns a builder."""
+    (tmp_path / "records").mkdir()
+    (tmp_path / "records" / "RULES.md").write_text("rules\n", encoding="utf-8")
+
+    def build(rows, closed=(), history="# State history\n\n## Older state lines\n"):
+        tab, hist = tmp_path / "BACKLOG.json", tmp_path / "STATE_HISTORY.md"
+        backlog.save(tab, dict(OWN, rows=rows))
+        text = history
+        if closed:
+            text += f"\n{backlog.CLOSED_HEAD}\n\n" + "".join(
+                f"- 2026-01-02, {i} (coordinator): row {i}. Source: `records/RULES.md`, section 1. Closed by: records/x.md\n"
+                for i in closed)
+        hist.write_text(text, encoding="utf-8")
+        return tab, hist, ["--table", str(tab), "--history", str(hist), "--root", str(tmp_path)]
+    return build
+
+
+def ids(tab):
+    return [r["id"] for r in json.loads(tab.read_text(encoding="utf-8"))["rows"]]
+
+
+def test_the_shipped_table_passes_the_check():
+    table = backlog.load(backlog.TABLE)
+    assert table["rows"] == [] or backlog.faults(table) == []
+    assert set(table["owners"]) == {"owner", "coordinator"}
+    code, out = run(["check"])
+    assert code == 0, out
+
+
+@pytest.mark.parametrize("mutate,fault", [
+    (lambda rows: rows.append(dict(rows[0])), "repeated"),
+    (lambda rows: rows[0].update(status="done"), "unknown status"),
+    (lambda rows: rows[0].update(owner="nobody"), "unknown owner"),
+    (lambda rows: rows[1].update(waits_on=["T-999"]), "not in the table"),
+    (lambda rows: rows[1].update(waits_on=["T-002"]), "itself"),
+    (lambda rows: rows[0].update(status="waiting"), "go together"),
+    (lambda rows: rows[0].update(source="records/NO_SUCH_FILE.md"), "source file"),
+    (lambda rows: rows[0].update(id="X1"), "T-NNN"),
+    (lambda rows: rows[0].pop("at"), "field at missing"),
+    (lambda rows: rows[0].update(at="section 'Gone', item 1"), "'Gone' is not a heading of records/RULES.md"),
+    (lambda rows: rows[0].pop("for"), "field for missing"),
+    (lambda rows: rows[0].update({"for": "later"}), "names no event"),
+    (lambda rows: rows[0].update({"for": "later:  "}), "names no event"),
+    (lambda rows: rows[0].update({"for": " "}), "field for is empty"),
+    (lambda rows: rows[0].update({"for": "the next one"}), "neither one version's name"),
+])
+def test_planted_faults_are_caught(tmp_path, own, mutate, fault):
+    own([])
+    rows = [row("T-001"), row("T-002", "waiting", ["T-001"])]
+    mutate(rows)
+    table = dict(copy.deepcopy(OWN), rows=rows)
+    assert any(fault in m for _, m in backlog.faults(table, tmp_path))
+
+
+JOB = ("# Job record\n\n## The owner's words\n\n## Entries\n\n"
+       "### 2026-01-02 - Session 1: the plan (draft, not approved)\n\n```\n## Fenced\n```\n")
+
+
+def test_a_place_that_names_a_section_or_an_entry_is_a_heading_of_its_source(tmp_path, own):
+    own([])
+    (tmp_path / "records" / "JOB.md").write_text(JOB, encoding="utf-8")
+    (tmp_path / "records" / "data.json").write_text("{}\n", encoding="utf-8")
+    places = {"T-001": ("records/JOB.md", "section 'The owner\u2019s words', on the starter"),
+              "T-002": ("records/JOB.md", "entry 'Session 1: the plan' (on main)"),
+              "T-003": ("records/JOB.md", 'section "the OWNER\'s   words"'),
+              "T-004": ("records/JOB.md", "section 'Fenced'"),
+              "T-005": ("records/JOB.md", "entry 'Session 2: the plan', put again"),
+              "T-006": ("records/JOB.md", "section 3, item 2"),         # not resolved: no quoted name
+              "T-007": ("records/data.json", "section 'Anything'")}   # not resolved: not Markdown
+    rows = [dict(row(i), source=s, at=a) for i, (s, a) in places.items()]
+    found = backlog.faults(dict(copy.deepcopy(OWN), rows=rows), tmp_path)
+    assert found == [("T-004", "the section 'Fenced' is not a heading of records/JOB.md: point the row at "
+                                "the place again (backlog.py edit)"),
+                     ("T-005", "the entry 'Session 2: the plan' is not a heading of records/JOB.md: point the "
+                                "row at the place again (backlog.py edit)")]
+
+
+def test_edit_changes_a_row_s_title_source_and_place(tmp_path, own):
+    tab, hist, o = own([row("T-001"), row("T-002")])
+    (tmp_path / "records" / "JOB.md").write_text(JOB, encoding="utf-8")
+    code, out = run(o + ["edit", "T-002", "--source", "records/JOB.md", "--at", "entry 'Session 1: the plan'"])
+    assert code == 0, out
+    assert run(o + ["edit", "T-002", "--title", "a clearer title"])[0] == 0
+    assert json.loads(tab.read_text())["rows"] == [row("T-001"), dict(
+        row("T-002"), title="a clearer title", source="records/JOB.md", at="entry 'Session 1: the plan'")]
+    assert run(o + ["check"])[0] == 0
+
+
+def test_edit_refused_on_a_new_fault_and_the_table_is_left_as_it_was(tmp_path, own):
+    tab, hist, o = own([row("T-001")])
+    before = tab.read_text()
+    for args, said in [(["--source", "records/NO_SUCH_FILE.md"], "source file does not exist"),
+                       (["--at", "section 'Gone'"], "is not a heading"),
+                       (["--title", " "], "the title given is empty"),
+                       ([], "give --title, --source, --at or --for")]:
+        code, out = run(o + ["edit", "T-001", *args])
+        assert code == 1 and said in out, (args, out)
+    code, out = run(o + ["edit", "T-999", "--title", "x"])
+    assert code == 1 and "T-999 is not in the table" in out
+    assert tab.read_text() == before
+
+
+def test_edit_repairs_a_row_while_another_row_still_has_a_fault(tmp_path, own):
+    lost = {"source": "records/STATE.md", "at": "section 'Next', item 1"}
+    tab, hist, o = own([dict(row("T-001"), **lost), dict(row("T-002"), **lost)])
+    assert run(o + ["check"])[0] == 1
+    code, out = run(o + ["edit", "T-001", "--source", "records/RULES.md", "--at", "section 1"])
+    assert code == 0, out
+    code, out = run(o + ["check"])
+    assert code == 1 and "T-002: source file does not exist" in out and "T-001" not in out
+
+
+def test_add_on_an_empty_table_and_history_gives_t001(own):
+    tab, hist, o = own([], history="")
+    code, out = run(o + ADD)
+    assert code == 0 and "added T-001" in out and ids(tab) == ["T-001"]
+    code, out = run(o + ["check"])
+    assert code == 0, out
+
+
+def test_add_on_a_history_without_closed_rows(own):
+    tab, hist, o = own([])
+    code, out = run(o + ADD)
+    assert code == 0 and "added T-001" in out
+
+
+def test_add_takes_the_number_after_open_and_closed_rows(own):
+    tab, hist, o = own([row("T-001"), row("T-009")], closed=["T-004"])
+    assert "added T-010" in run(o + ADD)[1]
+    tab, hist, o = own([row("T-001")], closed=["T-005", "T-003"])
+    assert "added T-006" in run(o + ADD)[1]
+
+
+def test_closed_lines_above_the_heading_are_not_read(own):
+    prose = "# State history\n\nA line names row T-050.\n- 2026-01-01, T-060 (coordinator): above the heading.\n"
+    tab, hist, o = own([row("T-001")], closed=["T-002"], history=prose)
+    assert "added T-003" in run(o + ADD)[1]
+
+
+def test_add_refused_without_history(own):
+    tab, hist, o = own([row("T-001")])
+    hist.unlink()
+    code, out = run(o + ADD)
+    assert code == 1 and "history" in out and ids(tab) == ["T-001"]
+
+
+def test_add_with_unknown_owner_is_refused(own):
+    tab, hist, o = own([])
+    code, out = run(o + ["add", "--title", "x", "--owner", "nobody", "--source", "records/RULES.md", "--at", "x",
+                         "--for", "v1.0.0"])
+    assert code == 1 and "unknown owner" in out and ids(tab) == []
+
+
+def test_add_with_a_wait_is_waiting(own):
+    tab, hist, o = own([row("T-001")])
+    assert run(o + ADD + ["--waits", "T-001"])[0] == 0
+    assert json.loads(tab.read_text())["rows"][1]["status"] == "waiting"
+
+
+def test_close_moves_the_row_to_the_history(own):
+    tab, hist, o = own([row("T-001"), row("T-002")])
+    code, out = run(o + ["close", "T-001", "--by", "work/x/reports/VERIFY_x.md, passed", "--date", "2026-01-03"])
+    text = hist.read_text(encoding="utf-8")
+    assert code == 0 and ids(tab) == ["T-002"]
+    assert text.count(backlog.CLOSED_HEAD) == 1
+    assert "- 2026-01-03, T-001 (coordinator): row T-001." in text
+    assert "Closed by: work/x/reports/VERIFY_x.md, passed" in text
+
+
+def test_close_on_an_empty_history_file(own):
+    tab, hist, o = own([row("T-001")], history="")
+    code, _ = run(o + ["close", "T-001", "--by", "records/x.md"])
+    assert code == 0 and hist.read_text(encoding="utf-8").startswith(backlog.CLOSED_HEAD)
+    assert "added T-002" in run(o + ADD)[1]
+
+
+def test_close_without_a_file_as_evidence_is_refused(own):
+    tab, hist, o = own([row("T-001")])
+    code, out = run(o + ["close", "T-001", "--by", "it is done"])
+    assert code == 1 and "names no file" in out and ids(tab) == ["T-001"]
+
+
+def test_close_of_an_awaited_row_is_refused(own):
+    tab, hist, o = own([row("T-001", "in progress"), row("T-002", "waiting", ["T-001"])])
+    code, out = run(o + ["close", "T-001", "--by", "records/x.md"])
+    assert code == 1 and "wait on T-001" in out and ids(tab) == ["T-001", "T-002"]
+    assert run(o + ["waits", "T-002"])[0] == 0
+    assert run(o + ["close", "T-001", "--by", "records/x.md"])[0] == 0
+    assert json.loads(tab.read_text())["rows"] == [dict(row("T-002"))]
+
+
+def test_a_closed_number_is_never_given_again(own):
+    tab, hist, o = own([row("T-001"), row("T-002"), row("T-003")])
+    assert run(o + ["close", "T-003", "--by", "records/x.md"])[0] == 0
+    assert "added T-004" in run(o + ADD)[1]
+
+
+def test_status_and_waits(own):
+    tab, hist, o = own([row("T-001"), row("T-002")])
+    assert run(o + ["status", "T-001", "in progress"])[0] == 0
+    assert run(o + ["status", "T-001", "done"])[0] == 1
+    assert run(o + ["waits", "T-002", "--on", "T-999"])[0] == 1
+    assert run(o + ["waits", "T-002", "--on", "T-001"])[0] == 0
+    assert run(o + ["status", "T-002", "open"])[0] == 1
+    assert run(o + ["check"])[0] == 0
+
+
+def test_view_prints_and_filters_and_writes_nothing(own):
+    tab, hist, o = own([row("T-001"), dict(row("T-002"), owner="owner")])
+    before = tab.read_text(), hist.read_text()
+    code, out = run(o + ["view"])
+    assert code == 0 and out.count("\n| T-") == 2
+    assert run(o + ["view", "--owner", "owner"])[1].count("\n| T-") == 1
+    assert (tab.read_text(), hist.read_text()) == before
+
+
+def test_add_of_a_row_the_owner_owns_says_to_put_it_on_a_card(own):
+    tab, hist, o = own([])
+    code, out = run(o + ["add", "--title", "x", "--owner", "owner", "--source", "records/RULES.md", "--at", "x",
+                         "--for", "v1.0.0"])
+    assert code == 0 and "T-001 waits on the owner: put it to them on a question card" in out
+    code, out = run(o + ["add", "--title", "y", "--owner", "coordinator", "--source", "records/RULES.md", "--at", "x",
+                         "--for", "v1.0.0"])
+    assert code == 0 and "question card" not in out
+
+
+# --- what a row is for: its field "for" ------------------------------------------------------------
+
+def test_add_needs_what_the_row_is_for(own):
+    tab, hist, o = own([])
+    bare = ADD[:-2]
+    with pytest.raises(SystemExit) as e:
+        run(o + bare)
+    assert e.value.code == 2 and ids(tab) == []
+    code, out = run(o + bare + ["--for", "later"])
+    assert code == 1 and "names no event that reopens the row" in out and ids(tab) == []
+    code, out = run(o + bare + ["--for", "later: the owner's review after the tag v1.0.0"])
+    assert code == 0 and ids(tab) == ["T-001"]
+    assert json.loads(tab.read_text())["rows"][0]["for"] == "later: the owner's review after the tag v1.0.0"
+
+
+def test_a_table_without_the_field_is_reported_and_still_takes_rows(own):
+    old = {k: v for k, v in row("T-001").items() if k != "for"}
+    tab, hist, o = own([old, row("T-002")])
+    code, out = run(o + ["check"])
+    assert code == 1 and "T-001: field for missing" in out and "T-002" not in out
+    code, out = run(o + ADD)
+    assert code == 0 and "added T-003" in out, out
+    assert run(o + ["waits", "T-002", "--on", "T-003"])[0] == 0
+    code, out = run(o + ["edit", "T-001", "--for", "later: the next release"])
+    assert code == 0 and "for later: the next release" in out
+    assert run(o + ["check"])[0] == 0
+
+
+def test_view_keeps_the_rows_for_one_version_or_for_later(own):
+    rows = [row("T-001"), dict(row("T-002"), **{"for": "v2.0.0"}), dict(row("T-003"), **{"for": "later: after v1.0.0"}),
+            dict(row("T-004"), **{"for": "Later: the owner's word"})]
+    tab, hist, o = own(rows)
+    out = run(o + ["view"])[1]
+    assert "| For |" in out and "| v2.0.0 |" in out and out.count("\n| T-") == 4
+    assert [x.split(" | ")[0] for x in run(o + ["view", "--for", "v1.0.0"])[1].splitlines()[2:]] == ["| T-001"]
+    later = run(o + ["view", "--for", "later"])[1]
+    assert later.count("\n| T-") == 2 and "| T-003 |" in later and "| T-004 |" in later
+
+
+def test_a_row_added_by_code_without_its_version_is_kept_and_reported(tmp_path, own):
+    import backlog_core as core
+    own([])
+    table = dict(copy.deepcopy(OWN), rows=[])
+    r, f = core.add_row(table, "carried over", "coordinator", "records/RULES.md", "section 1", root=tmp_path)
+    assert f == [] and "for" not in r and [x["id"] for x in table["rows"]] == [r["id"]]
+    assert core.faults(table, tmp_path) == [(r["id"], core.for_fault(r))]
+    assert core.faults(table, tmp_path, versions=False) == []
+
+
+# --- the branch of the table's folder, and the folder of a row's files ----------------------------
+
+GIT = ["git", "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false"]
+TAB, HIST = "records/BACKLOG.json", "records/STATE_HISTORY.md"
+WRITING = {"add": ADD, "close": ["close", "T-001", "--by", "records/RULES.md"],
+           "status": ["status", "T-001", "in progress"], "waits": ["waits", "T-002", "--on", "T-001"],
+           "edit": ["edit", "T-001", "--title", "a new title"]}
+
+
+def git(folder, *args):
+    return subprocess.run([*GIT, "-C", str(folder), *args], check=True, capture_output=True, text=True).stdout
+
+
+def files(folder):
+    return ["--table", str(folder / TAB), "--history", str(folder / HIST)]
+
+
+@pytest.fixture
+def repo(tmp_path):
+    """A project in a git repository: proj/ on the default branch, main, and its worktree proj-wip/ on
+    the work branch wip/x. Each holds the table (two rows), its history and the rows' source."""
+    main, wip = tmp_path.resolve() / "proj", tmp_path.resolve() / "proj-wip"
+    (main / "records").mkdir(parents=True)
+    (main / "records" / "RULES.md").write_text("rules\n", encoding="utf-8")
+    backlog.save(main / TAB, dict(OWN, rows=[row("T-001"), row("T-002")]))
+    (main / HIST).write_text("# State history\n\n## Older state lines\n", encoding="utf-8")
+    git(main, "init", "-q", "-b", "main")
+    git(main, "add", "-A")
+    git(main, "commit", "-q", "-m", "the tracking files")
+    git(main, "worktree", "add", "-q", "-b", "wip/x", str(wip))
+    return main, wip
+
+
+@pytest.mark.parametrize("cmd", WRITING)
+def test_a_command_that_writes_is_refused_on_a_work_branch_and_the_command_it_gives_runs(repo, cmd):
+    """The owner's ruling: a work branch holds a stale copy of the table, so the script refuses to write
+    it there and gives the same command with the files of the default branch's worktree, which runs.
+    The refusal leaves out --root, which no longer applies."""
+    main, wip = repo
+    before = (wip / TAB).read_bytes(), (wip / HIST).read_bytes(), (main / TAB).read_bytes()
+    code, out = run(files(wip) + ["--root", str(wip)] + WRITING[cmd])
+    assert code == 1, out
+    assert out.startswith(f"refused: {wip / TAB} is a copy on the branch wip/x, in {wip}; the to-do table and its "
+                          "history are written only on the default branch, main"), out
+    assert f"Run the command with the files of the worktree of main, {main}:" in out
+    command = shlex.join(["python3", "tools/backlog.py", *files(main), *WRITING[cmd]])
+    assert out.rstrip().splitlines()[-1] == f"  {command}" and "--root" not in out
+    assert ((wip / TAB).read_bytes(), (wip / HIST).read_bytes(), (main / TAB).read_bytes()) == before
+    code, done = run(shlex.split(command)[2:])
+    assert code == 0, done
+    assert (main / TAB).read_bytes() != before[2]
+
+
+def test_view_and_check_run_on_a_work_branch(repo):
+    main, wip = repo
+    code, out = run(files(wip) + ["view"])
+    assert code == 0 and "| T-001 |" in out
+    code, out = run(files(wip) + ["check"])
+    assert code == 0 and out.strip() == "rows: 2; faults: 0"
+
+
+def test_with_no_worktree_of_the_default_branch_the_refusal_gives_the_command_that_makes_it(repo):
+    main, wip = repo
+    git(main, "switch", "-q", "-c", "wip/y")
+    made = main.parent / "proj-main"
+    code, out = run(files(main) + WRITING["status"])
+    lines = out.rstrip().splitlines()
+    assert code == 1 and lines[0].startswith(f"refused: {main / TAB} is a copy on the branch wip/y, in {main};"), out
+    assert lines[1:] == ["main has no worktree: make one, then run the command with its files:",
+                         f"  {shlex.join(['git', '-C', str(main), 'worktree', 'add', str(made), 'main'])}",
+                         f"  {shlex.join(['python3', 'tools/backlog.py', *files(made), *WRITING['status']])}"]
+    subprocess.run(shlex.split(lines[2]), check=True, capture_output=True)
+    code, done = run(shlex.split(lines[3])[2:])
+    assert code == 0 and json.loads((made / TAB).read_text())["rows"][0]["status"] == "in progress", done
+
+
+def test_a_detached_head_is_refused(repo):
+    main, wip = repo
+    git(wip, "switch", "-q", "--detach")
+    code, out = run(files(wip) + WRITING["edit"])
+    assert code == 1 and out.startswith(f"refused: {wip / TAB} is a copy on a detached HEAD, in {wip};"), out
+
+
+def test_the_default_branch_is_the_project_s_answer(repo):
+    """The answer default_branch in .copier-answers.yml names the default branch; without it, main."""
+    main, wip = repo
+    for folder in (main, wip):
+        (folder / ".copier-answers.yml").write_text("default_branch: wip/x\n", encoding="utf-8")
+    assert run(files(wip) + WRITING["status"])[0] == 0
+    code, out = run(files(main) + WRITING["status"])
+    assert code == 1 and "written only on the default branch, wip/x" in out, out
+    assert f"the worktree of wip/x, {wip}:" in out
+
+
+def test_a_history_on_a_work_branch_is_refused_where_the_command_reads_or_writes_it(repo):
+    """add reads the closed rows' numbers in the history, and close writes it: with the table of main
+    and the history of the work branch, both are refused. status writes the table alone, and runs."""
+    main, wip = repo
+    mixed = ["--table", str(main / TAB), "--history", str(wip / HIST)]
+    for cmd in ("add", "close"):
+        code, out = run(mixed + WRITING[cmd])
+        assert code == 1 and out.startswith(f"refused: {wip / HIST} is a copy on the branch wip/x"), out
+        assert out.rstrip().endswith(shlex.join(["python3", "tools/backlog.py", *files(main), *WRITING[cmd]]))
+    assert run(mixed + WRITING["status"])[0] == 0
+
+
+def test_a_repository_without_the_default_branch_is_not_refused(repo):
+    """No branch main, local or on origin: no other copy of the table can be newer, so it is written."""
+    main, wip = repo
+    git(main, "branch", "-m", "main", "trunk")
+    code, out = run(files(wip) + WRITING["status"])
+    assert code == 0, out
+
+
+def test_a_row_s_source_is_checked_against_the_top_of_the_table_s_repository(repo):
+    """The owner's ruling: a row's source is a file of the repository that holds the table, at its top
+    folder, wherever the script lies. A file that only the work branch's folder holds, or only this
+    project, is refused."""
+    main, wip = repo
+    (wip / "records" / "ONLY_WIP.md").write_text("a file of the work branch\n", encoding="utf-8")
+
+    def add(source):
+        return ["add", "--title", "a row", "--owner", "coordinator", "--source", source, "--at", "section 1",
+                "--for", "v1.0.0"]
+
+    for source in ("records/ONLY_WIP.md", "tools/backlog.py"):
+        code, out = run(files(main) + add(source))
+        assert code == 1 and f"source file does not exist: {source!r}" in out, (source, out)
+    code, out = run(files(main) + add("records/RULES.md"))
+    assert code == 0 and "added T-003" in out, out
+
+
+def test_a_root_that_names_another_folder_than_the_top_is_refused(repo):
+    main, wip = repo
+    for cmd in (WRITING["add"], ["check"]):
+        code, out = run(files(main) + ["--root", str(wip)] + cmd)
+        assert code == 1 and out.strip() == (f"refused: --root {wip} is not the top of the repository that holds "
+                                              f"the table, {main}, against which a row's source is checked; leave "
+                                              "--root out"), out
+    assert run(files(main) + ["--root", str(main)] + WRITING["add"])[0] == 0
+    assert run(files(main) + ["--root", str(main / "records" / "..")] + ["check"])[0] == 0
+
+
+def test_a_fault_of_the_script_or_of_git_exits_2_with_its_error_on_standard_error(own, repo, monkeypatch, capsys):
+    tab, hist, o = own([row("T-001")])
+    tab.write_text("{", encoding="utf-8")
+    code, out = run(o + ["view"])
+    assert code == 2 and out == "" and "backlog.py: JSONDecodeError" in capsys.readouterr().err
+    main, wip = repo
+    monkeypatch.setenv("PATH", "")
+    code, out = run(files(main) + WRITING["status"])
+    assert code == 2 and out == ""
+    assert "backlog.py: git cannot tell the branch of the folder that holds the table" in capsys.readouterr().err

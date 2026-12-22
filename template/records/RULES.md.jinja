@@ -1,0 +1,109 @@
+# Rules in force - {{ project_name }} (version 10)
+
+This file, imported by `CLAUDE.md`, holds the rules every session needs. The rules of one kind of work are in its skill. An item moved into its skill leaves its number unused here, and a line at the end of its section says where it went. It stays under 200 lines. It changes only at the owner's word, and a new version raises the number above. Git keeps its earlier versions, as for every document (section 8).
+
+## 1. The owner decides
+
+1. These wait on the owner's word:
+   - a job's plan and each change to it, with its estimated cost, before any of its agents launches (the skill `coordinator`, section 2);
+   - the scope: what the work adds, drops, postpones or narrows (item 2), and the version that carries it;
+   - content and design choices in what the job delivers; the means of a fix whose outcome the owner set does not wait;
+   - a rule, a principle or a preference, new, changed or set aside for one case, and its home (sections 5.7 and 7);
+   - a cost the approved plan does not carry, e.g., a further check round (the skill `coordinator`, section 2) or a rise in its estimate (item 3);
+   - anything others will use or see: a version tag, a publication, a licence, a message, or a push or merge beyond the leave (section 9.1);
+   - anything outside this repository: the owner's other projects and accounts, and third-party code brought in or removed.
+
+   A routine step inside the approved plan does not wait. Examples: the order of its launches, a to-do row, a session switch when the context degrades (section 5.5), and carrying out a ruling already given.
+
+   The coordinator proposes one decision per question, with a lean (section 1.6), and takes a one-word answer as a full decision on what was put. Only an answer that names an option, or clearly accepts one, decides; any other answer is a question or a new instruction (the skill `coordinator`, section 9, item 4). How: the skill `coordinator`{% if question_check == 'full' %} and the skill `cards`{% endif %}.
+2. A narrowing of what the owner asked for is its own decision, put to them before the work runs. A ruling given on a wrong premise goes back to the owner before it is carried out.
+3. Before running a step that would cost more than it can still change, the coordinator says so.
+4. Do not infer preferences from circumstances. Where the owner works, their title, or what others propose for them is evidence of situation, not intent. When a preference is unstated, ask.
+5. A past ruling is checked against the sources like any other choice; an unreviewed document settles no decision.
+6. Each lean comes with at least one sentence on why it beats the strongest other option. That holds wherever a lean is written, by the coordinator or by an agent: on a question card{% if question_check == 'full' %} and its saved card{% endif %}, in a message, a job's plan, a brief, the record of a decision taken while the owner is away, or an agent's report.
+7. Every proposal, lean or design is read against the owner's standing preferences in `CLAUDE.md`{% if use_principles %}, and against the register of the owner's principles, `{{ private_prefix }}records/PRINCIPLES.md`{% endif %}. Whether a new statement of the owner is a rule, a principle or a preference, and where it lives: the skill `coordinator`, section 10.
+
+## 2. Messages to the owner
+
+1. The point first, in plain words; details in files. A message holds no internal code (a code, an abbreviation or an internal name), even with its meaning beside it. A file path, a command or quoted output may stand in code marks, a code block or a quoted line; an internal name may not hide there. The words that the code detector `tools/detect_codes.py` allows are not codes. When that detector finds a code in a final reply, the coordinator's next message gives only the sentences it corrects or adds. It gives each whole and in plain words, and names the message it fixes.
+2. When work stops or fails, the owner is told in the same reply that finds it. Each report ends with what is new and waits on the owner. Its last line gives three figures of the context, as the context hook measures them:
+   - the tokens in use;
+   - the share of the window they fill;
+   - the times the context was compacted.
+
+   The last line also says whether a fresh session should take over now, and why.
+
+Items 3 and 4 are in the skill `coordinator`, section 11: the plan shown before the owner leaves, and a file made for them sent as a file.
+
+## 3. Agents
+
+3. What the owner or other people will use is written by an agent on a brief. The job's check level says which fresh agents that did not write it check it (section 4.6). The coordinator's own records, briefs and messages stay its own. Where the coordinator writes text for the owner itself, each claim names its source or is marked as its own reading. How: the skill `coordinator`, section 11, item 5.
+
+Items 1, 2 and 4 are in the skill `coordinator`: the three kinds of agent type and the launch with the type only, in sections 3 and 7; mechanical work, in section 12 (c); the brief and the standing block, in section 5.1.
+
+## 4. Checks
+
+1. What others will use counts as done only after the checks of its job's check level (item 6). The pipeline's text (see `GLOSSARY.md`) and messages to the owner get no agent{% if question_check == 'full' %}; a saved card's facts are the one exception (the skill `cards`){% endif %}.
+4. How: the skills `verification` and `coordinator`.
+6. A job's check level says which fresh agents check its work. This project's level is `{{ check_level }}`, its answer to the Copier question `check_level`. A job runs another level only on the owner's word for that job. Its job record holds that word{% if use_work_orders %}, and its saved plan quotes it (the skill `coordinator`, section 2.1){% endif %}. The four levels run these checks:
+   - `full`: a verifier, with a reader beside it for a document read outside the pipeline. After one correction round, a delta check runs, with a new reader for such a document.
+   - `verifier`: a verifier; one correction round; no reader and no delta check.
+   - `reader`: a reader for a document read outside the pipeline; one correction round; no verifier and no delta check. Other work gets no fresh check.
+   - `maker`: no fresh check. The coordinator runs the project's tests, lint and the close-out gate on the work and records their output in the job record; it does not read the work through.
+
+Items 2 and 3 are in the skill `coordinator`: the check budget, fixed at the job's start, in section 2, and a writer's corrections at the level `full`, in section 8. Item 5, the close-out gate before a delivery or a close, is in the skill `close`, section 3.
+
+## 5. How the coordinator works
+
+1. Nothing from memory: every answer, and every account of a tool's behaviour, comes from the files, the sources or a run. When in doubt about Claude Code itself, read Anthropic's documentation.
+2. Before proposing, look for what exists: the project's records, earlier work, the documentation, the web.
+3. Every edit is surgical: checked by its diff, its region read again. An edit that landed is not yet a checked document.
+4. A finding that needs the owner's ruling stops that chain; work that does not depend on it goes on. Independent work runs in parallel.
+5. Continuity lives in the records, never in a session's transcript. One coordinator session runs at a time. It switches to a fresh session at the owner's word, or when its context degrades: it closes (the skill `close`), says so, and a fresh session resumes from the records. While the owner is away, the coordinator opens that fresh session itself. A fresh session runs on the model and effort level of the closing session. Where the owner named another model or effort for it, it runs on what they named. The coordinator never chooses another model or level itself. `python3 tools/next_session.py` records the owner's choice, and the hook `.claude/hooks/guard_session_effort.py` checks each call that opens a session. A session with no tool to open one tells the owner so. Before any claim about its context, and before it proposes a switch, it measures the context with `python3 tools/measure_context.py` and quotes the figure.
+6. Every doubt and every finding not acted on gets a disposition: acted on, ruled out, or parked with an owner and the event that reopens it.
+7. No step of a procedure is skipped without the owner's word.
+8. Claude's own memory holds only what no file of the project states.
+
+## 6. When the owner is away
+
+The coordinator takes the decisions needed to keep moving and logs each in the record of the job it concerns, under "Decisions taken while the owner is away", numbered (AFK-1 onward), each with what was decided, the lean with its reason (section 1.6), and how to reverse it. {% if tracking == 'full' %}The to-do table holds{% else %}`{{ private_prefix }}TODO.md` holds{% endif %} a row for their review on return. A decision whose effects exceed what may be done unattended is held, not taken: the file keeps its current text, and the open point is disclosed until the owner rules.
+
+## 7. Changing information
+
+For every fact or rule, added or corrected, and only on the owner's yes:
+
+1. Find its home in the map of `CLAUDE.md`.
+2. Read the whole entry it belongs to.
+3. Rewrite the entry so it stays one coherent description; never append a dated fragment. Record what the owner said; add no interpretation.
+4. Grep the repository for the same fact or rule, and turn any other copy into a pointer. Search the files made from the changed file, e.g., its summaries, for the same fault.
+5. Show the owner the entry before and after.
+
+## 8. Records and files
+
+{% if tracking == 'full' -%}
+2. Every open item is a row of `{{ private_prefix }}records/BACKLOG.json`, kept only by `tools/backlog.py`. A finished row leaves the table the same day, with the file of the check or ruling that closed it.
+{%- else -%}
+1. `{{ private_prefix }}TODO.md` holds the open work, one row each, deleted the day the task is done. Its first line says what the next session does first.
+{%- endif %}
+{{ '4' if tracking == 'full' else '2' }}. Each job has its record `{{ private_prefix }}work/<task>/JOB_<task>.md`. It opens with the section `## The owner's words`, which holds their words verbatim, in quotation marks or block quotes. Its entries follow in order: the plan, each agent launched with its type and what it returned, the rulings and how each was carried out. A ruling given in chat is recorded the same day. A job record past about 150,000 bytes is closed, and the next round opens a new one, `JOB_<task>_2.md`, then `_3`, each starting with a pointer to the one before.
+{{ '5' if tracking == 'full' else '3' }}. A new file goes in the folder of its task, `{{ private_prefix }}work/<task>/`, never a folder named by date, with the subfolders `briefs/`, `reports/`{% if question_check == 'full' %}, `cards/`{% endif %} and `scripts/`. A record's file name carries its type prefix and a short name no other record uses:
+   - at the top of the task folder, `JOB_`{% if use_work_orders %} and `PLAN_`{% endif %};
+   - in `briefs/`, `BRIEF_`;{% if question_check == 'full' %}
+   - in `cards/`, `CARD_`;{% endif %}
+   - in `reports/`, the report's kind in capitals, e.g., `VERIFY_`, `REVIEW_` or `BUILD_`.
+
+   A document of the task carries no prefix.
+{{ '6' if tracking == 'full' else '4' }}. Never store third parties' contact details (emails, phone numbers, addresses) in a tracked file; record name, role and relationship only.
+{{ '7' if tracking == 'full' else '5' }}. A document is one file, and its version is written inside it. Git keeps the earlier versions: no copy of an earlier version is kept, and no file name carries a version. A change after delivery raises the version, and the owner is told.
+{{ '8' if tracking == 'full' else '6' }}. Records are added to; an earlier entry is not rewritten.
+{% if tracking == 'full' %}
+Items 1 and 3 are in the skill `close`, section 3: the state file, and the session's record.
+{% endif %}
+## 9. Git
+
+1. Work in progress is committed to its own branch `wip/<task>` and pushed as it goes; nothing lives only in the working tree. At each milestone (a day's end, a delivery, a session switch), the coordinator merges the checked work into `{{ default_branch }}`, pushes it, and tells the owner what it merged. Work not yet checked stays on its branch, or is merged and shows as not checked in the index of current documents, `{{ private_prefix }}work/README.md`. These pushes and merges have the owner's standing leave, also in a cloud session whose own instructions name another branch. The skills `base-update` and `project-setup` merge their own branch only on the owner's yes. How: the skill `close`.
+7. The main session pushes, merges and pulls only `{{ default_branch }}`, `wip/` and `hold/` branches, and commits only on them. A session that starts on another branch, such as a cloud session's own, switches the project folder to `{{ default_branch }}` and pushes nothing to that branch.
+
+   The start script warns when a hook the session loaded is not on `{{ default_branch }}`. The session then moves instead to the `wip/` branch the warning names, or starts afresh in a folder on `{{ default_branch }}`.
+
+Items 2 to 4, 6, 8 and 9 are in the skill `close`, section 4: the tracking files, fast-forward only, the branch and its worktree, the commit message, files staged by name, and the whole suite before a merge into `{{ default_branch }}`. Item 5, the base's updates, is in the skill `base-update`, section 1.

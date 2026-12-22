@@ -1,0 +1,22 @@
+# Abbreviations that tools/check_style.py does not ask to spell out (its flag AX).
+# One per line: the abbreviation, then, if wanted, what it stands for. A line that starts with # is a comment.
+# Add an abbreviation here only when every reader of the project's texts knows it.
+API   application programming interface
+CI    continuous integration
+CLI   command-line interface
+CSS   cascading style sheets
+CSV   comma-separated values
+HTML  hypertext markup language
+HTTP  hypertext transfer protocol
+HTTPS hypertext transfer protocol, secure
+ID    identifier
+JSON  JavaScript object notation
+OK    all right
+PDF   portable document format
+SQL   structured query language
+UI    user interface
+URL   uniform resource locator
+UTC   coordinated universal time
+UTF   Unicode transformation format
+XML   extensible markup language
+YAML  YAML ain't markup language

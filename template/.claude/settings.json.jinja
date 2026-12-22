@@ -1,0 +1,388 @@
+{
+  "autoCompactWindow": 400000,
+  "env": {"CLAUDE_CODE_USE_POWERSHELL_TOOL": "0"},
+  "attribution": {"sessionUrl": false},
+  "permissions": {
+    "allow": [
+{%- if tracking == 'full' %}
+      "Bash(python3 tools/backlog.py:*)",
+{%- endif %}
+{%- if question_check == 'full' %}
+      "Bash(python3 tools/check_card.py:*)",
+{%- endif %}
+{%- if use_work_orders %}
+      "Bash(python3 tools/check_plan.py:*)",
+{%- endif %}
+      "Bash(python3 tools/check_agent_types.py:*)",
+      "Bash(python3 tools/check_hooks.py:*)",
+      "Bash(python3 tools/check_only_report_changed.py:*)",
+      "Bash(python3 tools/check_relaunch.py:*)",
+      "Bash(python3 tools/closeout.py:*)",
+      "Bash(python3 tools/check_style.py:*)",
+      "Bash(python3 tools/detect_codes.py:*)",
+      "Bash(python3 tools/doc_index.py:*)",
+      "Bash(python3 tools/file_report.py:*)",
+      "Bash(python3 tools/lint_skills.py:*)",
+      "Bash(python3 tools/list_owner_remarks.py:*)",
+      "Bash(python3 tools/make_delivery.py:*)",
+      "Bash(python3 tools/measure_context.py:*)",
+      "Bash(python3 tools/security_guards.py:*)",
+      "Bash(python3 tools/robots_check.py:*)",
+      "Bash(python3 tools/start.py:*)",
+      "Bash(python3 tools/hook_log.py:*)",
+      "Bash(python3 tools/suite_record.py:*)",
+      "Bash(python3 tools/switch_tracking.py:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 1; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/session_start.py\"",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 1; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/context_watch.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 1; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/context_watch.py\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 1; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/owner_message.py\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 1; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_skill.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit|Agent|AskUserQuestion|Bash|WebSearch|WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_skill.py\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_read.py\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_question_hook.py\"",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      },
+{%- if question_check == 'full' %}
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_card_hook.py\"",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      },
+{%- endif %}
+{%- if use_work_orders %}
+      {
+        "matcher": "Agent|Workflow",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_plan_hook.py\"",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      },
+{%- endif %}
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_launch.py\"",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_relaunch_hook.py\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "^mcp__.+__create_session$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_session_effort.py\"",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 1; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/agent_return.py\"",
+            "timeout": 120
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_commit_message.py\"",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_git.py\"",
+            "timeout": 30,
+            "onFailure": "block"
+          },
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_bash.py\"",
+            "timeout": 60,
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_checker_writes.py\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_checker_writes.py\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_files.py\"",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/after_agent.py\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/after_write.py\"",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/after_bash.py\"",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "SendUserFile",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/after_send.py\"",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "Skill|Read|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_skill.py\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/answer_not_option.py\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/after_card.py\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/after_fetch.py\"",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "WebSearch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/web_search_notice.py\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_checker_writes.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/after_fetch.py\"",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 2; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_checker_writes.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 1; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/agent_return.py\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "run() { [ -f \"$1\" ] && exec python3 \"$1\"; echo \"Hook file missing, not run: $1\" >&2; exit 1; }; run \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop_guard.py\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

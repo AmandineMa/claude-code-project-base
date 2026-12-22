@@ -1,0 +1,516 @@
+{
+  "_about": "The root's own settings of the close-out gate. scripts/sync_base_pipeline.py adds each list here to the same list of the rendered tools/closeout.json, so the root's gate keeps the template's checks and these exemptions. Edit this file, never tools/closeout.json, then run the sync script. Every entry carries its reason.",
+  "SF": {
+    "removed": [
+      {
+        "path": ".copier-answers.yml",
+        "reason": "This root is not made by copier copy, so it has no answers file: scripts/sync_base_pipeline.py renders its pipeline. The rules file, generated, still names the file a project has."
+      },
+      {
+        "path": "work/base-v0.2/TEXT_FOR_WRITER.md",
+        "reason": "The coordinator's list of text lines kept for the writer, retired once its lines were carried into the documents; earlier records, briefs and reports, kept word for word, still name it."
+      },
+      {
+        "path": "TEXT_FOR_WRITER.md",
+        "reason": "The coordinator's list of text lines kept for the writer, retired once its lines were carried into the documents; earlier records, briefs and reports, kept word for word, still name it."
+      },
+      {
+        "path": "work/base-v0.2/briefs/BRIEF_audit_hooks.md",
+        "reason": "The single hooks audit brief, split into BRIEF_audit_hooks1.md to 3 by work/base-v0.2/scripts/s21/split_audit.py at the owner's ruling for three auditors, before any launch; the job record, kept word for word, still names it."
+      },
+      {
+        "path": "work/base-v0.2/reports/BUILD_r3_closecheck.md",
+        "reason": "A report the superseded brief BRIEF_build_r3_closecheck.md or BRIEF_verify_r3_closecheck.md names; at the owner's rulings of session 22 their work went to the four hook builders and their verifier (JOB_base-v0.2_5.md, session 23), so this report is never written; the briefs, kept word for word, still name it."
+      },
+      {
+        "path": "work/base-v0.2/reports/VERIFY_r3_closecheck.md",
+        "reason": "A report the superseded brief BRIEF_build_r3_closecheck.md or BRIEF_verify_r3_closecheck.md names; at the owner's rulings of session 22 their work went to the four hook builders and their verifier (JOB_base-v0.2_5.md, session 23), so this report is never written; the briefs, kept word for word, still name it."
+      },
+      {
+        "path": "work/base-v0.2/briefs/BRIEF_build_r3_suite.md",
+        "reason": "The new builder's brief of session 27, renamed BRIEF_build_r3_runner.md by work/base-v0.2/scripts/s27/rename_runner.py before any launch, since the round's report names collided with the test guard's round; the job record JOB_base-v0.2_6.md, kept word for word, still names it."
+      },
+      {
+        "path": ".claude/hooks/guard_suite.py",
+        "reason": "The base's test guard, retired at the owner's rulings of session 27 (proposal 4) by work/base-v0.2/scripts/runner_build/moves.py; earlier records, briefs and reports, kept word for word, still name it."
+      },
+      {
+        "path": "work/base-v0.2/briefs/BRIEF_try_planted.md",
+        "reason": "A brief agent 116 planted to show the briefs check refusing a launch, removed after its run; its report and the job record name it."
+      },
+      {
+        "path": "BRIEF_try_planted.md",
+        "reason": "The same planted brief of agent 116, named by its file name alone in the job record."
+      },
+      {
+        "path": "work/base-v0.2/briefs/BRIEF_delta_history_quotes2.md",
+        "reason": "A brief of the small check and the new reader the owner dropped before their launch (decision 187), removed with git rm in session 35 (work/base-v0.2/JOB_base-v0.2_8.md, the builder of the printout's fix filed)."
+      },
+      {
+        "path": "work/base-v0.2/briefs/BRIEF_read_history_quotes3.md",
+        "reason": "A brief of the small check and the new reader the owner dropped before their launch (decision 187), removed with git rm in session 35 (work/base-v0.2/JOB_base-v0.2_8.md, the builder of the printout's fix filed)."
+      },
+      {
+        "path": "BRIEF_read_history_quotes3.md",
+        "reason": "A brief of the small check and the new reader the owner dropped before their launch (decision 187), removed with git rm in session 35 (work/base-v0.2/JOB_base-v0.2_8.md, the builder of the printout's fix filed)."
+      },
+      {
+        "path": "work/base-v0.2/pipeline_failures.md",
+        "reason": "Session 38's second list of the pipeline's failures, carried word for word into records/pipeline_failures.md as its entries 3 to 7 and removed in session 39 (work/base-v0.2/scripts/s39/merge_failure_lists.py); the job record and the plan's decision 205, kept word for word, still name it."
+      }
+    ],
+    "also_from": [
+      "template"
+    ],
+    "elsewhere": [
+      {
+        "path": "tools/stray.py",
+        "reason": "A file the pipeline checker added to a scratch copy, to plant a drift the sync script then removed (VERIFY_basepipe.md, scenario S3)."
+      },
+      {
+        "path": "{work}/base-v0.2/reports/VERIFY_planted.md",
+        "reason": "A report the test-gaps checker planted in a scratch clone and removed (VERIFY_testgaps.md, test 1)."
+      },
+      {
+        "path": "fixes.json",
+        "reason": "The hooks audits' verifier's replacements file, in its scratch folder outside this repository; the same 24 replacements are in VERIFY_audit_hooks.md (JOB_base-v0.2_5.md, session 22)."
+      },
+      {
+        "path": "scripts/run.py",
+        "reason": "A script of the hooks audits' verifier's scratch folder, outside this repository (VERIFY_audit_hooks.md)."
+      },
+      {
+        "path": "scripts/named_tools.py",
+        "reason": "A script of the home audit's scratch folder, outside this repository (VERIFY_homes.md)."
+      },
+      {
+        "path": "scripts/cross_*.py",
+        "reason": "Scripts of the home audit's scratch folder, outside this repository (VERIFY_homes.md)."
+      },
+      {
+        "path": "records/TRACKING_ARCHIVE.md",
+        "reason": "The archive tools/switch_tracking.py writes in a project whose tracking mode is switched; this root has never switched."
+      },
+      {
+        "path": "tests/test_docs.py",
+        "reason": "A test the test-gaps check proposed under this name; the plan builds its tests under other names."
+      },
+      {
+        "path": "{work}/demo/*",
+        "reason": "Paths inside the temporary projects of the template's tests, whose task is named demo, quoted from their code."
+      },
+      {
+        "path": "scripts/plant.py",
+        "reason": "A script of builder B's scratch folder, outside this repository (BUILD_hooks.md)."
+      },
+      {
+        "path": "scripts/plant_grep.py",
+        "reason": "A script of builder B's scratch folder, outside this repository (BUILD_hooks.md)."
+      },
+      {
+        "path": "scripts/render2.sh",
+        "reason": "A script of builder B's scratch folder, outside this repository (BUILD_hooks.md)."
+      },
+      {
+        "path": "scripts/render.sh",
+        "reason": "A script of builder B's scratch folder, outside this repository (BUILD_hooks.md)."
+      },
+      {
+        "path": "docs/hooks.md",
+        "reason": "Anthropic's documentation page on hooks, as builder B names it, outside this repository (BUILD_hooks.md)."
+      },
+      {
+        "path": "scripts/plant_root.py",
+        "reason": "A script of the code verifier's scratch folder, outside this repository, named from that folder in a filed report (VERIFY_p1code.md); filed before the full-path rule (job record, session 5)."
+      },
+      {
+        "path": "scripts/skill_cmds.py",
+        "reason": "A script of the code verifier's scratch folder, outside this repository, named from that folder in a filed report (VERIFY_p1code.md); filed before the full-path rule (job record, session 5)."
+      },
+      {
+        "path": "scripts/hookrun.py",
+        "reason": "A script of the code verifier's scratch folder, outside this repository, named from that folder in a filed report (VERIFY_p1code.md); filed before the full-path rule (job record, session 5)."
+      },
+      {
+        "path": "scripts/launchrun.py",
+        "reason": "A script of the code verifier's scratch folder, outside this repository, named from that folder in a filed report (VERIFY_p1code.md); filed before the full-path rule (job record, session 5)."
+      },
+      {
+        "path": "scripts/stoprun.py",
+        "reason": "A script of the code verifier's scratch folder, outside this repository, named from that folder in a filed report (VERIFY_p1code.md); filed before the full-path rule (job record, session 5)."
+      },
+      {
+        "path": "scripts/need_entries.py",
+        "reason": "A script of the code verifier's scratch folder, outside this repository, named from that folder in a filed report (VERIFY_p1code.md); filed before the full-path rule (job record, session 5)."
+      },
+      {
+        "path": "tools/check_hookz.py",
+        "reason": "The wrong script name the tests check planted in a scratch render, to show that the start step's test ran nothing after a cd (VERIFY_basetests.md, finding 4, probe 6cd); no such file is meant to exist."
+      },
+      {
+        "path": ".claude/state/*",
+        "reason": "The report check's snapshots (the skill coordinator, section 8.1), in a gitignored folder of the project folder where the session runs; a worktree of main, where the tracking files are committed, has none. A template row asks whether every project's gate should read it so (T-054)."
+      },
+      {
+        "path": "LICENSE.txt",
+        "reason": "NocoBase's licence file, named in the job record's session 11 entry on the NocoBase report; its clone, outside this repository, was deleted at the owner's word."
+      },
+      {
+        "path": "docs/CLAUDE.md",
+        "reason": "A file of the NocoBase clone, outside this repository, named by the NocoBase analyst's brief (BRIEF_analyse_nocobase.md)."
+      },
+      {
+        "path": "docs/AGENTS.md",
+        "reason": "A file of the NocoBase clone, outside this repository, named by the NocoBase analyst's brief (BRIEF_analyse_nocobase.md)."
+      },
+      {
+        "path": "tools/owner_notes.py",
+        "reason": "A module the fix proposer proposes to build (PROPOSE_fixes.md, fix 9, \"e.g.\"); the filed report and its filing entry name it before it exists."
+      },
+      {
+        "path": "work/base-v0.2/reports/BUILD_r3_movefix.md",
+        "reason": "The report of the move's correction, planned until session 18, when the owner's ruling \"One round, after hooks (Recommended)\" replaced that agent by one text round, whose report is BUILD_r3_skills.md; earlier records, kept word for word, still name it."
+      },
+      {
+        "path": "BRIEF_correct_r3_move.md",
+        "reason": "The brief of the move's correction, planned until session 18, when the owner's ruling \"One round, after hooks (Recommended)\" replaced that agent before its brief was written; the job record's session 17 entry still names it."
+      },
+      {
+        "path": "BRIEF_write_tag_docs.md",
+        "reason": "The brief of the documents round's writer, named in the job record's session 17 entry before it is written; it will exist when that round's brief is written, and this entry then goes."
+      },
+      {
+        "path": "web/hooks.md",
+        "reason": "The build verifier's (agent 93) own fetched copy of Anthropic's hooks page, in its scratch folder, not a file of this repository; the job record's session 25 entry names it as the place of the line the verifier quotes."
+      },
+      {
+        "path": "plan_8e01439a.md",
+        "reason": "The plan's printout at fingerprint 8e01439a, made in session 27's scratch folder outside the repository and sent to the owner as a file; the job record JOB_base-v0.2_5.md, kept word for word, names it."
+      },
+      {
+        "path": "tools/suite.json",
+        "reason": "The project's list of suite commands, by the owner's \"A project file (Recommended)\" (session 27): agent 107 writes it in the template and the sync seeds it here at its return; session 27's entries in JOB_base-v0.2_5.md, kept word for word, name it before it exists. Once it exists, this entry skips nothing."
+      },
+      {
+        "path": "notes.md",
+        "reason": "The notes file of agent 94's scratch folder, outside the repository; the job record JOB_base-v0.2_6.md, kept word for word, names it."
+      },
+      {
+        "path": "MEMORY.md",
+        "reason": "Claude Code's own auto-memory file, quoted from Anthropic's memory page (https://code.claude.com/docs/en/memory) in the job record JOB_base-v0.2_6.md, session 28; not a file of this repository."
+      },
+      {
+        "path": "records/sessions/SESSION_2026-01-02.md",
+        "reason": "A made-up session record that the template's tests of the briefs check use (agent 116's report, item 8); no such record exists here."
+      },
+      {
+        "path": "findings.json",
+        "reason": "The documents verifier's findings as JSON, in its scratch folder, outside the repository; the job record of session 33 names it by its base name and sha256 prefix."
+      },
+      {
+        "path": "records/pipeline_failures.md",
+        "reason": "A record of another project made from the base, whose report the owner relayed (JOB_base-v0.2_8.md, session 34); not a file of this repository."
+      },
+      {
+        "path": "snap134.json",
+        "reason": "The snapshot of the second reader's report check, in the gitignored .claude/state/ (JOB_base-v0.2_8.md, session 35, the launch of the delta check and the second reader); the entry names it after .claude/state/snap133.json, by its file name alone."
+      },
+      {
+        "path": "*/work/base-v0.2/reports/BUILD_trial_*.md",
+        "reason": "The launch hook wrote the trial builder's report path, from the folder of the session's machine, into the job record JOB_base-v0.2_9.md (its launch entry of session 41) without its leading slash; the report exists under work/base-v0.2/reports/, and records are not rewritten. The hook's fault is a to-do row."
+      },
+      {
+        "path": "reference/*/test_sale.md",
+        "reason": "A file of another project's repository, not of this one: the trial's test command (JOB_base-v0.2_9.md, session 41)."
+      },
+      {
+        "path": "BRIEF_write_last_lines.md",
+        "reason": "The bare name, in JOB_base-v0.2_10.md (session 43), of the brief work/base-v0.2/briefs/BRIEF_write_last_lines.md of the plan approved at 21b76d0e; a bare name does not resolve to the briefs folder, and the brief is written by the session after 43."
+      }
+    ]
+  },
+  "VN": {
+    "exempt": [
+      {
+        "folder": "{work}/base-v0.2",
+        "reason": "The task is the base's version 0.2: the folder's name is the task's, not a version mark of a file. The folder entry also covers its job record and its plan, which carry the task's name."
+      },
+      {
+        "file": "{work}/base-v0.2/scripts/build_tools/plants_final.py",
+        "reason": "Builder A's plant script, kept with the job under the name its report, BUILD_tools.md, gives it; a new name would part the report from its file."
+      },
+      {
+        "file": "scripts/public_copy.json",
+        "reason": "The settings of the privacy check for the base's public copy, the export's name for the published repository: the word is not the mark of a copied file."
+      },
+      {
+        "file": "tests/test_public_copy.py",
+        "reason": "The test of the base's public copy, the export's name for the published repository: the word is not the mark of a copied file."
+      },
+      {
+        "file": "{work}/base-v0.2/scripts/s41/plan_suite_copy.py",
+        "reason": "The plan change for the suite runner's own copy, a worktree the runner makes: the word names that copy, not a copied file; the job record names the script by this name."
+      }
+    ]
+  },
+  "BR": {
+    "exempt": [
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_analyse_citadel.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 23."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_analyse_nocobase.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 27."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_audit_reminders.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 9."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_audit_rulings1.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 39."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_audit_rulings2.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 39."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_audit_rulings3.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 39."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_build_corrections.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 19."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_build_gate.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 16."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_build_r2_hooks.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 20, 45."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_build_r2_levels.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 7."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_build_r2_private.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 21."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_build_r3_builtins.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 9."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_build_r3_guards.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 77."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_build_r3_hooks_agents.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 7, 11."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_build_r3_hooks_replies.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 7, 11."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_build_r3_hooks_shared.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 13, 14, 15."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_build_r3_hooks_shell.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 7."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_build_r3_runner.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 12."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_check_corrections_code.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 11."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_check_corrections_texts.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 9."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_check_docs_delta.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 12, 14."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_check_r2_anthropic.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 37, 53, 65."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_check_r2_cohesion.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 48, 66."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_check_r3_builtins.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 9."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_check_r3_rowforms.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 9."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_check_r3_suitefix.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 9."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_correct_docs.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 21."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_correct_r3_docs.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 23."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_correct_r3_hooks.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 11."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_correct_r3_runner.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 7."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_delta_r3_docs.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 9, 15."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_delta_r3_gates.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 9."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_delta_r3_hooks.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 11."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_delta_r3_replies.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 9."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_measure_reads.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 13."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_merge_reminders.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 34, 35, 36, 62."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_propose_fixes.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 27, 28, 29, 59."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_audit_hooks.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 9."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_audit_reminders.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 9, 19."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_audit_sources.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 14, 27."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_basepipe.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 16, 25."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_basetests.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 9, 18."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_p1texts.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 20."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_r2_build.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 32."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_r2_docs.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 15, 17."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_r2_levels.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 9."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_r3_closecheck.md",
+        "reason": "Written before the check BR: a superseded brief, named by no agent and never launched (JOB_base-v0.2_5.md, line 437), kept word for word. BR flags line 9."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_r3_code.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 15."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_r3_docs.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 13, 17."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_r3_gates.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 13."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_r3_guards.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 11."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_r3_hooks.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 15, 18."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_r3_replies.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 13."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_r3_runner.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 21, 24."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_verify_round5.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 29."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_weigh_r3_shorten.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 9, 25, 27."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_weigh_split.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 9, 28, 29."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_write_corrections.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 15."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_write_docs.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 17, 36, 40, 42."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_write_r2_docs.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 26, 28."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_write_r3_cut.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 11, 36, 37, 38, 39, 45."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_write_r3_docs.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags line 3."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_write_r3_skills.md",
+        "reason": "Written before the check BR, for the text round's agent, not launched when the check came in. BR flags lines 57, 141: fix them and drop this entry before its launch, or keep it with the owner's word."
+      },
+      {
+        "file": "{work}/base-v0.2/briefs/BRIEF_write_texts.md",
+        "reason": "Written before the check BR: a brief is kept as its agent was launched on it, so it is not rewritten. BR flags lines 5, 17, 27."
+      }
+    ]
+  }
+}

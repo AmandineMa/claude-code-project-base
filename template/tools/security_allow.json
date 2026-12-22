@@ -1,0 +1,6 @@
+{
+  "_about": "The project's own additions to the allowlists of tools/security_guards.py. The base writes this file once and never again: add your project's permissions, hooks and .gitignore negations here, never in tools/security_guards.py. Each entry is an object {\"entry\": ..., \"reason\": ...}: the entry written exactly as .claude/settings.json or .gitignore holds it (a hook as \"<Event>:<command>\"), the reason saying what it runs, what it reads and what it writes.",
+  "permissions": [],
+  "hooks": [],
+  "ignore_negations": []
+}

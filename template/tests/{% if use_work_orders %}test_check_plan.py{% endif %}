@@ -1,0 +1,1900 @@
+"""Tests of saved work orders: tools/check_plan.py and the launch hook .claude/hooks/check_plan_hook.py.
+
+Each test builds a fake project with the script, the hook, tools/relaunch.py and the
+project's agent types copied in, saves a plan and its briefs, and runs the script or
+feeds the hook the JSON that Claude Code sends on stdin (the page's PreToolUse input,
+tests/hook_input.py). The copied script runs at the check level a test names, "full" unless it
+names another, whatever the project's own answer. A fault is read back from the hooks' log.
+"""
+import copy
+import importlib.util
+import json
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import hook_input  # noqa: E402
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+TASK = "parser"
+WRITER = f"work/{TASK}/briefs/BRIEF_parser_writer.md"
+CHECK = f"work/{TASK}/briefs/BRIEF_parser_check.md"
+LATER = f"work/{TASK}/briefs/BRIEF_parser_fix.md"
+READ = f"work/{TASK}/briefs/BRIEF_parser_read.md"
+SIZE_FULL = "Check size: full, because it changes what the parser does, in several files.\n"
+SIZE_SMALL = "Check size: small, because a few lines change.\n"
+LEVEL_LINE = re.compile(r'^PROJECT_LEVEL = "([^"\n]*)"$', re.M)
+
+
+def plan(**changes):
+    p = {
+        "task": TASK,
+        "goal": "a parser for the log files",
+        "approved": "yes, go ahead",
+        "cost": "about 300,000 tokens",
+        "agents": [
+            {"role": "writer", "agent_type": "opus-high", "brief": WRITER, "outside_reader": "none",
+             "writes": ["tools/parser.py", "tests/test_parser.py"]},
+            {"role": "verifier", "agent_type": "verifier", "brief": CHECK, "size": "full",
+             "size_reason": "it changes what the parser does, in several files", "after": [1],
+             "writes": [f"work/{TASK}/reports/VERIFY_parser.md"]},
+        ],
+    }
+    p.update(changes)
+    return p
+
+
+FILES = ("tools/check_plan.py", "tools/relaunch.py", "tools/transcript.py", "tools/lean_check.py",
+         "tools/project_paths.py", ".claude/hooks/check_plan_hook.py", "tools/detect_codes.py", "tools/code_allow.txt",
+         "tools/check_agent_types.py", "tools/hook_log.py")
+
+
+def load(path):
+    """A module of a test project, loaded from its file."""
+    sys.path.insert(0, str(path.parent))
+    try:
+        spec = importlib.util.spec_from_file_location(f"m{abs(hash(str(path)))}", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    finally:
+        sys.path.pop(0)
+    return module
+
+
+class Project:
+    def __init__(self, tmp_path, files=FILES, level="full"):
+        self.root = tmp_path / "proj"
+        for rel in files:
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(ROOT / rel, self.root / rel)
+        shutil.copytree(ROOT / ".claude" / "agents", self.root / ".claude" / "agents")
+        script = self.root / "tools/check_plan.py"
+        if level is not None and script.is_file():
+            text, n = LEVEL_LINE.subn(f'PROJECT_LEVEL = "{level}"', script.read_text(encoding="utf-8"))
+            assert n == 1, "tools/check_plan.py holds one line PROJECT_LEVEL"
+            script.write_text(text, encoding="utf-8")
+        self.brief(WRITER)
+        self.brief(CHECK, "# Brief\n\n" + SIZE_FULL)
+        self.save(plan())
+
+    def brief(self, rel, text="# Brief\n"):
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def save(self, data, task=TASK, raw=None, fill=True, approve=True):
+        """Saves the plan. With fill, on a copy: each agent without a summary gets its brief's title as
+        one (rule 14), and with approve, the owner's approval of the plan as saved is recorded (rule 16);
+        without approve, the plan's own approvals, if any, stay as they are."""
+        path = self.root / "work" / task / f"PLAN_{task}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if raw is None and fill and isinstance(data, dict):
+            data = copy.deepcopy(data)
+            for a in data.get("agents") if isinstance(data.get("agents"), list) else []:
+                if isinstance(a, dict) and "summary" not in a:
+                    a["summary"] = TITLES.get(a.get("brief"), "does the part of the job its brief gives")
+            script = self.root / "tools/check_plan.py"
+            if approve and script.is_file():
+                module = load(script)
+                data["approvals"] = [{"fingerprint": module.fingerprint(data), "parts": module.part_digests(data)}]
+        path.write_text(raw if raw is not None else json.dumps(data, indent=1), encoding="utf-8")
+        return path
+
+    def script(self, *args):
+        r = subprocess.run([sys.executable, str(self.root / "tools/check_plan.py"), *args],
+                           capture_output=True, text=True, cwd=self.root)
+        return r.returncode, r.stdout + r.stderr
+
+    def hook(self, prompt=None, kind="opus-high", tool="Agent", raw=None, **extra):
+        ti = {"prompt": prompt if prompt is not None else f"Carry out the brief {WRITER}.",
+              "description": "write the parser", **extra}
+        if kind is not None:
+            ti["subagent_type"] = kind
+        payload = raw if raw is not None else json.dumps(hook_input.pre_tool_use(
+            tool, ti, session="s1", transcript="/tmp/none.jsonl", cwd=self.root))
+        r = subprocess.run([sys.executable, str(self.root / ".claude/hooks/check_plan_hook.py")],
+                           input=payload, capture_output=True, text=True)
+        return r.returncode, r.stderr
+
+
+PLAN = f"work/{TASK}/PLAN_{TASK}.json"
+
+
+# --- the script -------------------------------------------------------------
+
+def test_a_good_plan_passes(tmp_path):
+    p = Project(tmp_path)
+    code, out = p.script(PLAN, "--approved")
+    assert code == 0, out
+    assert out.rstrip().endswith("VERDICT: PASS")
+    assert "agent 2 (verifier, verifier, size full" in out
+
+
+def test_an_unapproved_plan_passes_the_form_and_fails_approval(tmp_path):
+    p = Project(tmp_path)
+    p.save(plan(approved=""))
+    assert p.script(PLAN)[0] == 0
+    code, out = p.script(PLAN, "--approved")
+    assert code == 1 and "not approved" in out
+
+
+def test_missing_fields_fail(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    del data["approved"], data["cost"]
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 1
+    assert "field 'approved' missing" in out and "field 'cost' is missing" in out
+
+
+def test_an_unknown_agent_type_fails(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["agent_type"] = "general-purpose"
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 1 and "not one of the project's agent types" in out
+
+
+def test_a_missing_brief_fails(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"].append({"role": "writer", "agent_type": "opus-high", "brief": LATER, "outside_reader": "none"})
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 1 and "BRIEF_parser_fix.md does not exist" in out
+
+
+def test_a_brief_named_twice_fails(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"].append({"role": "reviewer", "agent_type": "opus-high", "brief": WRITER})
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 1 and "already named by agent 1" in out
+
+
+def test_a_brief_outside_the_task_folder_fails(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["brief"] = "work/other/briefs/BRIEF_parser_writer.md"
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 1 and "not a brief of this task folder" in out
+
+
+def test_a_check_states_its_size_and_reason(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    del data["agents"][1]["size"], data["agents"][1]["size_reason"]
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 1 and "a check states its size" in out and "a check states why its size" in out
+
+
+def test_a_small_check_is_small(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][1].update(role="small check", agent_type="opus-high", size="full")
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 1 and "a small check has the size \"small\"" in out
+
+
+@pytest.mark.parametrize("line", ["Check size: full", "- **Check size:** full, because the parser is new",
+                                  "`Check size: full` (several files)", "> check size : FULL"])
+def test_a_check_s_brief_states_its_size_in_one_line(tmp_path, line):
+    p = Project(tmp_path)
+    p.brief(CHECK, f"# Brief\n\n{line}\n")
+    code, out = p.script(PLAN)
+    assert code == 0, out
+
+
+def test_a_check_s_brief_without_its_size_line_or_with_another_size_fails(tmp_path):
+    p = Project(tmp_path)
+    for text in ("# Brief\n", "# Brief\n\nThe size is full.\n", "# Brief\n\nCheck size: <small|full>\n"):
+        p.brief(CHECK, text)
+        code, out = p.script(PLAN)
+        assert code == 1 and (f"- agent 2 (verifier): the brief {CHECK} has no line \"Check size: small\" or "
+                              "\"Check size: full\"") in out, text
+    p.brief(CHECK, "# Brief\n\n" + SIZE_SMALL)
+    code, out = p.script(PLAN)
+    assert code == 1 and (f"the brief {CHECK} says \"Check size: small\", but the plan gives the check the "
+                          "size \"full\"") in out
+    p.brief(CHECK, "# Brief\n\n" + SIZE_SMALL + SIZE_FULL)
+    code, out = p.script(PLAN)
+    assert code == 1 and "says \"Check size: full and small\"" in out
+    code, err = p.hook()
+    assert code == 2 and "Check size" in err
+
+
+def test_the_verifier_type_takes_a_check_role(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["agent_type"] = "verifier"
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 1 and "takes a check's role" in out
+
+
+def test_only_a_check_states_a_size(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["size"] = "small"
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 1 and "only a check states a size" in out
+
+
+REMARKS_LINE = "Inputs: the document, and the owner's earlier remarks, /tmp/notes/OWNER_REMARKS.md.\n"
+
+
+PERSONA = {"persona": "a new member of the team, setting up the parser on their first day",
+           "persona_approved": '"yes, a new member of the team on their first day"'}
+
+
+def outside(p, reader=None):
+    """The plan with a writer whose document is read outside the pipeline, and optionally a reader."""
+    data = plan()
+    data["agents"][0].update(outside_reader="new members of the team", outline='"that outline is fine"', made_from=[])
+    for brief in (WRITER, CHECK):
+        p.brief(brief, "# Brief\n\n" + REMARKS_LINE + (SIZE_FULL if brief == CHECK else ""))
+    if reader is not None:
+        if reader.get("brief", READ) == READ:
+            p.brief(READ)
+        data["agents"].append({"role": "reader", "agent_type": "opus-high", **PERSONA, "brief": READ, "after": [1],
+                               "writes": [f"work/{TASK}/reports/REVIEW_parser.md"], **reader})
+    p.save(data)
+    return data
+
+
+def test_an_outside_reader_with_a_reader_passes(tmp_path):
+    p = Project(tmp_path)
+    outside(p, reader={})
+    code, out = p.script(PLAN, "--approved")
+    assert code == 0, out
+    assert 'agent 1 (writer, opus-high, for "new members of the team"' in out
+    assert "agent 3 (reader, opus-high, " in out
+
+
+def test_an_outside_reader_without_a_reader_fails(tmp_path):
+    p = Project(tmp_path)
+    outside(p)
+    code, out = p.script(PLAN)
+    assert code == 1
+    assert ('- plan: agent 1 (writer) writes for an outside reader, "new members of the team"; its document has '
+            '1 check (agent 2) but 0 readers listed after it. Add 1 agent with the role "reader", on "opus-high", '
+            'with a brief of its own') in out
+
+
+def test_a_reader_on_the_writer_s_or_a_check_s_brief_is_no_reader(tmp_path):
+    for brief in (WRITER, CHECK):
+        p = Project(tmp_path / brief.split("_")[-1])
+        outside(p, reader={"brief": brief})
+        code, out = p.script(PLAN)
+        assert code == 1 and "already named by agent" in out and "a brief has one agent" in out, brief
+
+
+def test_a_reader_runs_on_opus_high_with_no_size(tmp_path):
+    p = Project(tmp_path)
+    outside(p, reader={"agent_type": "opus-xhigh"})
+    code, out = p.script(PLAN)
+    assert code == 1 and 'a reader runs on the agent type "opus-high", not "opus-xhigh"' in out
+    outside(p, reader={"agent_type": "verifier"})
+    code, out = p.script(PLAN)
+    assert code == 1 and "takes a check's role" in out and 'a reader runs on the agent type "opus-high"' in out
+    outside(p, reader={"size": "full", "size_reason": "the whole document"})
+    code, out = p.script(PLAN)
+    assert code == 1 and "only a check states a size" in out
+
+
+def test_outside_reader_is_a_writer_s_text(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["outside_reader"] = ""
+    data["agents"][1]["outside_reader"] = "the owner"
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 1
+    assert "field 'outside_reader' is \"\", not a text" in out
+    assert "agent 2 (verifier): field 'outside_reader' is set" in out and "only a writer's or another maker's" in out
+
+
+def test_the_task_must_match_the_folder(tmp_path):
+    p = Project(tmp_path)
+    p.save(plan(task="other"))
+    code, out = p.script(PLAN)
+    assert code == 1 and "it belongs at work/other/PLAN_other.json" in out
+
+
+def test_bad_input_and_usage_exit_2(tmp_path):
+    p = Project(tmp_path)
+    assert p.script()[0] == 2
+    assert p.script(PLAN, "--done")[0] == 2
+    assert p.script("work/none/PLAN_none.json")[0] == 2
+    p.save(None, raw="{not json")
+    assert p.script(PLAN)[0] == 2
+    p.save(None, raw='{"task": "parser", "task": "parser"}')
+    code, out = p.script(PLAN)
+    assert code == 2 and "a key repeated" in out
+
+
+def test_the_usage_names_the_work_folder(tmp_path, monkeypatch):
+    p = Project(tmp_path)
+    assert "usage: python3 tools/check_plan.py work/<task>/PLAN_<task>.json [--approved | --plain]" in p.script()[1]
+    monkeypatch.setenv("PROJECT_PATHS_PRIVATE", "data")
+    assert "usage: python3 tools/check_plan.py data/work/<task>/PLAN_<task>.json [--approved | --plain]" in p.script()[1]
+
+
+# --- rule 8: a lean gives its reason -----------------------------------------------
+
+DECISION = {"decision": "Which log formats does the parser read first?",
+            "lean": "The two formats in use today",
+            "strongest_other": "Every format the old tool read",
+            "reason": "The old tool's rare formats have had no file in a year, so they can wait."}
+
+
+def decide(p, *entries):
+    p.save(plan(decisions=list(entries)))
+    return p.script(PLAN, "--approved")
+
+
+def test_a_decision_whose_reason_names_the_strongest_other_passes(tmp_path):
+    p = Project(tmp_path)
+    code, out = decide(p, DECISION)
+    assert code == 0, out
+    assert "decisions (1): PASS" in out
+
+
+def test_a_decision_without_its_reason_against_the_other_fails(tmp_path):
+    p = Project(tmp_path)
+    code, out = decide(p, dict(DECISION, reason="The two formats cover all of today's files."))
+    assert code == 1
+    assert "plan: decision 1: the reason does not say why the lean beats the strongest other option" in out
+
+
+def test_a_decision_missing_a_field_or_repeating_the_lean_fails(tmp_path):
+    p = Project(tmp_path)
+    entry = dict(DECISION)
+    del entry["strongest_other"]
+    code, out = decide(p, entry)
+    assert code == 1 and "plan: decision 1: field strongest_other missing or empty" in out
+    code, out = decide(p, dict(DECISION, strongest_other="the two formats in use today"))
+    assert code == 1 and "are the same option" in out
+    p.save(plan(decisions={"lean": "x"}))
+    code, out = p.script(PLAN)
+    assert code == 1 and "field 'decisions' is not a list" in out
+
+
+def test_look_alike_decisions_pass(tmp_path):
+    p = Project(tmp_path)
+    alike = [
+        dict(DECISION, reason="Two formats are a week's work rather than a month's."),   # a comparison
+        dict(DECISION, reason="Reading Every Format The Old Tool Read costs three more weeks."),   # whole label
+        dict(DECISION, strongest_other="Narrow to one format",
+             reason="One format would leave the nightly files unread.", narrowing=True),   # a clear part; a narrowing
+    ]
+    code, out = decide(p, *alike)
+    assert code == 0, out
+    assert "decisions (3): PASS" in out
+
+
+def test_a_plan_without_decisions_still_passes(tmp_path):
+    p = Project(tmp_path)
+    code, out = p.script(PLAN, "--approved")
+    assert code == 0 and "decisions" not in out
+
+
+# --- the rules of a document read outside the pipeline ---------------------------------
+
+SOURCE = "work/parser/long_report.md"
+OUTPUT = "work/parser/summary.md"
+DELTA = f"work/{TASK}/briefs/BRIEF_parser_delta.md"
+FIX = f"work/{TASK}/briefs/BRIEF_parser_fix.md"
+READ2 = f"work/{TASK}/briefs/BRIEF_parser_read2.md"
+BOTH = f"Sources: {SOURCE}.\n" + REMARKS_LINE
+
+
+def full_job(p, **writer):
+    """A short document made from a long one: writer, verifier, reader, correction, delta check, reader."""
+    data = plan()
+    data["agents"][0].update(outside_reader="the project's users", outline='"yes, that outline"',
+                             made_from=[SOURCE], output=OUTPUT, writes=[OUTPUT], **writer)
+    reports = f"work/{TASK}/reports/"
+    data["agents"] += [
+        {"role": "reader", "agent_type": "opus-high", **PERSONA, "brief": READ, "after": [1],
+         "writes": [reports + "REVIEW_parser.md"]},
+        {"role": "correction", "agent_type": "opus-high", "brief": FIX, "structural": False, "after": [2, 3],
+         "writes": [OUTPUT]},
+        {"role": "delta check", "agent_type": "opus-high", "brief": DELTA, "size": "small",
+         "size_reason": "a few lines change", "after": [FIX], "writes": [reports + "VERIFY_parser_delta.md"]},
+        {"role": "reader", "agent_type": "opus-high", **PERSONA, "brief": READ2, "after": [4],
+         "writes": [reports + "REVIEW_parser2.md"]},
+    ]
+    for brief in (WRITER, CHECK):
+        p.brief(brief, "# Brief\n\n" + BOTH + (SIZE_FULL if brief == CHECK else ""))
+    p.brief(DELTA, "# Brief\n\n" + REMARKS_LINE + SIZE_SMALL)
+    for brief in (READ, READ2):
+        p.brief(brief, f"# Brief\n\nRead {OUTPUT} as a new user would.\n")
+    p.brief(FIX, "# Brief\n\nApply the findings.\n")
+    p.save(data)
+    return data
+
+
+def failing(p, data=None):
+    if data is not None:
+        p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 1, out
+    return out
+
+
+def test_the_full_job_passes(tmp_path):
+    p = Project(tmp_path)
+    full_job(p)
+    code, out = p.script(PLAN, "--approved")
+    assert code == 0, out
+
+
+def test_a_writer_declares_its_outside_reader(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    del data["agents"][0]["outside_reader"]
+    out = failing(p, data)
+    assert "agent 1 (writer): field 'outside_reader' missing" in out
+    data["agents"][0]["role"] = "builder"
+    out = failing(p, data)
+    assert "agent 1 (builder): field 'outside_reader' missing" in out, "every maker declares it"
+    data["agents"][0]["outside_reader"] = "none"
+    p.save(data)
+    assert p.script(PLAN)[0] == 0
+
+
+def test_a_writer_named_by_another_word_escapes_nothing(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0].update(role="author", outside_reader="the project's users")
+    out = failing(p, data)
+    assert "agent 1 (author): field 'outline' is missing" in out
+    assert "agent 1 (author): field 'made_from' missing" in out
+    assert "plan: agent 1 (author) writes for an outside reader" in out and "but 0 readers" in out
+    assert "agent 1 (author): the brief work/parser/briefs/BRIEF_parser_writer.md does not name OWNER_REMARKS.md" in out
+
+
+def test_made_from_is_required_for_a_document_read_outside(tmp_path):
+    p = Project(tmp_path)
+    data = full_job(p)
+    del data["agents"][0]["made_from"], data["agents"][0]["output"]
+    out = failing(p, data)
+    assert "agent 1 (writer): field 'made_from' missing: a document for \"the project's users\"" in out
+    data["agents"][0]["made_from"] = []
+    p.save(data)
+    assert p.script(PLAN)[0] == 0, "[] means made from no other text, and needs no output"
+
+
+def test_one_reader_per_check_of_the_document(tmp_path):
+    p = Project(tmp_path)
+    data = full_job(p)
+    data["agents"].pop()
+    out = failing(p, data)
+    assert "agent 1 (writer) writes for an outside reader" in out
+    assert "its document has 2 checks (agent 2, agent 5) but 1 reader listed after it. Add 1 agent" in out
+
+
+def test_a_check_counts_for_the_writer_it_follows(tmp_path):
+    p = Project(tmp_path)
+    data = full_job(p)
+    p.brief(LATER)
+    data["agents"].insert(1, {"role": "writer", "agent_type": "opus-high", "brief": LATER, "outside_reader": "none"})
+    out = failing(p, data)
+    assert "its document has 0 checks (none) but 0 readers listed after it" in out
+
+
+@pytest.mark.parametrize("named,what", [
+    (SOURCE, "a source of the document, " + SOURCE),
+    (f"/home/me/proj/{SOURCE}", "a source of the document, " + SOURCE),
+    (WRITER, "another brief, BRIEF_parser_writer.md"),
+    (f"work/{TASK}/reports/VERIFY_parser.md", "a report, work/parser/reports/VERIFY_parser.md"),
+    ("REVIEW_parser2.md", "a report, REVIEW_parser2.md"),
+    ("JOB_parser.md", "a job record, JOB_parser.md"),
+    ("/tmp/notes/OWNER_REMARKS.md", "the owner's remarks list, OWNER_REMARKS.md"),
+])
+def test_a_reader_s_brief_names_no_source(tmp_path, named, what):
+    p = Project(tmp_path)
+    full_job(p)
+    p.brief(READ, f"# Brief\n\nRead {OUTPUT} as a new user would. See also `{named}`.\n")
+    out = failing(p)
+    assert f"agent 3 (reader): the brief {READ} names {what}" in out
+    assert "A reader gets only what its outside reader has" in out
+
+
+def test_a_reader_s_brief_may_name_itself_and_the_document(tmp_path):
+    p = Project(tmp_path)
+    full_job(p)
+    p.brief(READ, f"# Brief {READ}\n\nRead {OUTPUT}, all of it, as a user who has not seen the project.\n")
+    assert p.script(PLAN)[0] == 0
+
+
+def skill_form(task, inputs, skill, report, size=None):
+    """A brief in the form of the coordinator skill, section 5.1: the standing block; the inputs at a
+    commit and a scratch folder; the skills; the report's one file and the final message (item 13);
+    for a check, its size in one line (section 5.3, item 3)."""
+    name = pathlib.PurePosixPath(report).stem
+    return (f"# Brief: {task}\n\nRead `.claude/skills/coordinator/standing_block.md` first.\n\n"
+            f"Inputs, at commit 1a2b3c4: {inputs}. Scratch folder: `/tmp/scratch/{name}/`.\n\n"
+            f"Skills: `.claude/skills/{skill}/SKILL.md`.\n\n"
+            + (f"Check size: {size}, because of what changed.\n\n" if size else "")
+            + f"Write your report to `{report}`. Your final message is a short summary of it.\n")
+
+
+def test_briefs_in_the_coordinator_skill_s_form_pass(tmp_path):
+    """Every brief of the full job in the skill's form: a reader's brief names its own report file
+    and passes; a reader's brief that names another reader's report still fails."""
+    p = Project(tmp_path)
+    full_job(p)
+    reports, remarks = f"work/{TASK}/reports/", "/tmp/scratch/OWNER_REMARKS.md"
+    p.brief(WRITER, skill_form("write the summary", f"{SOURCE}; the owner's remarks, {remarks}", "plain-writing",
+                               reports + "WRITE_parser.md"))
+    p.brief(CHECK, skill_form("check the summary", f"{OUTPUT}; {SOURCE}; {remarks}", "verification",
+                              reports + "VERIFY_parser.md", "full"))
+    p.brief(READ, skill_form("read the summary", OUTPUT, "verification", reports + "REVIEW_parser.md"))
+    p.brief(FIX, skill_form("correct the summary", f"{OUTPUT}; {reports}VERIFY_parser.md", "plain-writing",
+                            reports + "FIX_parser.md"))
+    p.brief(DELTA, skill_form("check the correction", f"{OUTPUT}; {remarks}", "verification",
+                              reports + "VERIFY_parser_delta.md", "small"))
+    p.brief(READ2, skill_form("read the corrected summary", OUTPUT, "verification", reports + "REVIEW_parser2.md"))
+    code, out = p.script(PLAN)
+    assert code == 0, out
+    p.brief(READ, skill_form("read the summary", OUTPUT, "verification", reports + "REVIEW_parser2.md"))
+    out = failing(p)
+    assert f"agent 3 (reader): the brief {READ} names a report, {reports}REVIEW_parser2.md" in out
+
+
+def test_a_brief_not_written_yet_is_skipped_by_the_rules_that_read_briefs(tmp_path):
+    p = Project(tmp_path)
+    full_job(p)
+    (p.root / READ).unlink()
+    (p.root / CHECK).unlink()
+    out = failing(p)
+    reasons = [ln for ln in out.splitlines() if ln.startswith("- ")]
+    assert reasons == [f"- agent 2 (verifier): the brief {CHECK} does not exist; write it before its agent is launched",
+                       f"- agent 3 (reader): the brief {READ} does not exist; write it before its agent is launched"]
+
+
+def test_a_reader_is_checked_against_its_own_document_s_sources_only(tmp_path):
+    """Two documents: a reader of docs/long.md names it; a later writer makes a summary from it."""
+    p = Project(tmp_path)
+    long_, short = "docs/long.md", "docs/short.md"
+    one, read1 = WRITER, READ
+    two, check2, read2 = LATER, f"work/{TASK}/briefs/BRIEF_parser_check2.md", f"work/{TASK}/briefs/BRIEF_parser_read2.md"
+    data = plan()
+    data["agents"] = [
+        {"role": "writer", "agent_type": "opus-high", "brief": one, "outside_reader": "the users",
+         "outline": '"fine"', "made_from": [], "writes": [long_]},
+        {"role": "verifier", "agent_type": "verifier", "brief": CHECK, "size": "full", "size_reason": "new",
+         "after": [1], "writes": ["work/parser/reports/VERIFY_long.md"]},
+        {"role": "reader", "agent_type": "opus-high", **PERSONA, "brief": read1, "after": [1],
+         "writes": ["work/parser/reports/REVIEW_long.md"]},
+        {"role": "writer", "agent_type": "opus-high", "brief": two, "outside_reader": "the users",
+         "outline": '"fine"', "made_from": [long_], "output": short, "after": [2, 3], "writes": [short]},
+        {"role": "verifier", "agent_type": "verifier", "brief": check2, "size": "full", "size_reason": "new",
+         "after": [4], "writes": ["work/parser/reports/VERIFY_short.md"]},
+        {"role": "reader", "agent_type": "opus-high", **PERSONA, "brief": read2, "after": [4],
+         "writes": ["work/parser/reports/REVIEW_short.md"]},
+    ]
+    for brief in (one, CHECK):
+        p.brief(brief, f"Write or check {long_}.\n" + REMARKS_LINE + (SIZE_FULL if brief == CHECK else ""))
+    for brief in (two, check2):
+        p.brief(brief, f"Summarise {long_} as {short}.\n" + REMARKS_LINE + (SIZE_FULL if brief == check2 else ""))
+    p.brief(read1, f"Read {long_} as a new user would.\n")
+    p.brief(read2, f"Read {short} as a new user would.\n")
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 0, out
+    p.brief(read2, f"Read {short} as a new user would. Its source is {long_}.\n")
+    out = failing(p)
+    assert f"agent 6 (reader): the brief {read2} names a source of the document, {long_}" in out
+    assert "agent 3 (reader)" not in out
+
+
+@pytest.mark.parametrize("named", [
+    "long_report.md", "parser/long_report.md", "work/parser/./long_report.md", "../parser/long_report.md",
+    "./work/parser/long_report.md", "work/x/../parser/long_report.md", "C:\\proj\\work\\parser\\long_report.md"])
+def test_a_reader_s_brief_naming_the_source_another_way_is_caught(tmp_path, named):
+    p = Project(tmp_path)
+    full_job(p)
+    p.brief(READ, f"# Brief\n\nRead {OUTPUT}. Background: {named}.\n")
+    out = failing(p)
+    assert f"agent 3 (reader): the brief {READ} names a source of the document, {SOURCE}" in out, named
+
+
+@pytest.mark.parametrize("source,named", [
+    ("docs/README.md", "README.md"), ("docs/notes.md", "notes.md"), ("docs/a.md", "a.md"),
+    ("work/parser/long_report.md", "other/long_report.md"), ("work/parser/long_report.md", "long_report.txt")])
+def test_a_common_or_other_file_name_is_not_read_as_the_source(tmp_path, source, named):
+    p = Project(tmp_path)
+    data = full_job(p)
+    data["agents"][0]["made_from"] = [source]
+    for brief in (WRITER, CHECK):
+        p.brief(brief, f"# Brief\n\nSources: {source}.\n" + REMARKS_LINE + (SIZE_FULL if brief == CHECK else ""))
+    p.brief(READ, f"# Brief\n\nRead {OUTPUT}, then {named}, as a user would.\n")
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 0, out
+
+
+@pytest.mark.parametrize("brief,agent", [(WRITER, "agent 1 (writer)"), (CHECK, "agent 2 (verifier)")])
+def test_the_writer_and_the_verifier_name_each_source(tmp_path, brief, agent):
+    p = Project(tmp_path)
+    full_job(p)
+    p.brief(brief, "# Brief\n\n" + REMARKS_LINE)
+    out = failing(p)
+    assert f"{agent}: the brief {brief} does not name {SOURCE}, a source" in out
+    assert f"does not name {SOURCE}, a source in the 'made_from' of agent 1 (writer)" in out
+
+
+def test_no_source_is_an_earlier_version_of_the_output(tmp_path):
+    p = Project(tmp_path)
+    data = full_job(p)
+    data["agents"][0]["made_from"] = [OUTPUT]
+    out = failing(p, data)
+    assert f"'made_from' names {OUTPUT}, the document's own output" in out
+    data["agents"][0]["made_from"] = ["work/old/summary.md"]
+    out = failing(p, data)
+    assert "'made_from' names work/old/summary.md, a file of the output's name summary.md" in out
+    del data["agents"][0]["output"]
+    out = failing(p, data)
+    assert "field 'output' is missing: with 'made_from', name the path" in out
+    data["agents"][0].update(made_from="work/parser/long_report.md", output=OUTPUT)
+    out = failing(p, data)
+    assert "field 'made_from' is \"work/parser/long_report.md\", not a list of paths" in out
+
+
+@pytest.mark.parametrize("brief,agent", [(WRITER, "agent 1 (writer)"), (CHECK, "agent 2 (verifier)"),
+                                         (DELTA, "agent 5 (delta check)")])
+def test_the_writer_and_each_check_name_the_owner_s_remarks(tmp_path, brief, agent):
+    p = Project(tmp_path)
+    full_job(p)
+    p.brief(brief, f"# Brief\n\nSources: {SOURCE}.\n")
+    out = failing(p)
+    assert f"{agent}: the brief {brief} does not name OWNER_REMARKS.md" in out
+
+
+def test_no_remarks_list_for_text_only_the_pipeline_reads(tmp_path):
+    p = Project(tmp_path)
+    assert p.script(PLAN)[0] == 0, "the base plan's briefs name no remarks list, and its writer's reader is none"
+
+
+@pytest.mark.parametrize("outline,reason", [
+    (None, "field 'outline' is missing: a document for"),
+    ("", "field 'outline' is \"\": a document for"),
+    ("shape ruled:  ", "field 'outline' is \"shape ruled:  \": say where the owner ruled the document's shape"),
+])
+def test_the_outline_is_approved_first(tmp_path, outline, reason):
+    p = Project(tmp_path)
+    data = full_job(p)
+    if outline is None:
+        del data["agents"][0]["outline"]
+    else:
+        data["agents"][0]["outline"] = outline
+    out = failing(p, data)
+    assert "agent 1 (writer): " + reason in out
+
+
+def test_a_shape_already_ruled_passes(tmp_path):
+    p = Project(tmp_path)
+    data = full_job(p)
+    data["agents"][0]["outline"] = "shape ruled: work/parser/JOB_parser.md, the owner's words of 3 May"
+    p.save(data)
+    assert p.script(PLAN)[0] == 0
+
+
+def test_a_structural_correction_goes_to_the_owner(tmp_path):
+    p = Project(tmp_path)
+    data = full_job(p)
+    fix = data["agents"][3]
+    del fix["structural"]
+    assert "agent 4 (correction): field 'structural' is missing, not true or false" in failing(p, data)
+    fix["structural"] = "yes"
+    assert "field 'structural' is \"yes\", not true or false" in failing(p, data)
+    fix["structural"] = True
+    assert "agent 4 (correction): field 'structure_approved' is missing: a structural correction" in failing(p, data)
+    fix["structure_approved"] = " "
+    assert "field 'structure_approved' is \" \"" in failing(p, data)
+    fix["structure_approved"] = '"merge parts 2 and 3, yes"'
+    p.save(data)
+    assert p.script(PLAN)[0] == 0
+
+
+def test_a_correction_runs_on_opus_high_and_only_it_says_structural(tmp_path):
+    p = Project(tmp_path)
+    data = full_job(p)
+    data["agents"][3]["agent_type"] = "opus-xhigh"
+    data["agents"][0]["structural"] = False
+    out = failing(p, data)
+    assert 'a correction runs on the agent type "opus-high"' in out
+    assert "agent 1 (writer): field 'structural' is set" in out
+    data = full_job(p)
+    data["agents"][3]["outline"] = "shape ruled: earlier"
+    out = failing(p, data)
+    assert "agent 4 (correction): field 'outline' is set" in out
+
+
+# --- rules 9 and 10: what each agent writes -------------------------------------
+
+def test_every_agent_lists_what_it_writes(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    del data["agents"][0]["writes"], data["agents"][1]["writes"]
+    out = failing(p, data)
+    assert "agent 1 (writer): field 'writes' is missing: list the files or folders this agent writes" in out
+    assert "agent 2 (verifier): field 'writes' is missing: list the one report this agent writes" in out
+
+
+@pytest.mark.parametrize("writes", [[], "tools/parser.py", ["."], ["/etc/x"], ["../other/x.py"], [""], [3]])
+def test_writes_is_a_list_of_paths_in_the_repository(tmp_path, writes):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["writes"] = writes
+    out = failing(p, data)
+    assert "agent 1 (writer): field 'writes' is " in out and "not a list, not empty, of paths" in out, writes
+
+
+def test_a_check_writes_one_report(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][1]["writes"].append("tools/parser.py")
+    out = failing(p, data)
+    assert "agent 2 (verifier): field 'writes' lists 2 paths; a check or a reader writes one report" in out
+
+
+@pytest.mark.parametrize("after", [[2], [1, 3], [0], ["work/parser/briefs/BRIEF_none.md"], 1, [True], [None]])
+def test_after_names_other_agents_of_the_plan(tmp_path, after):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][1]["after"] = after
+    out = failing(p, data)
+    assert "agent 2 (verifier): field 'after' is " in out and "each another agent of the plan" in out, after
+
+
+BUILDS = [f"work/{TASK}/briefs/BRIEF_build_{x}.md" for x in "bcd"]
+
+
+def later_waits(p):
+    """The plan, with three builders after the verifier; the verifier waits for the writer and for agent 5."""
+    data = plan()
+    data["agents"][1]["after"] = [1, 5]
+    for brief, x in zip(BUILDS, "bcd"):
+        p.brief(brief)
+        data["agents"].append({"role": "builder", "agent_type": "opus-high", "brief": brief, "outside_reader": "none",
+                               "writes": [f"work/{TASK}/reports/BUILD_{x}.md", f"tools/{x}.py"]})
+    p.save(data)
+    return data
+
+
+def test_after_may_name_a_later_agent(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    p.save(later_waits(p), approve=False)   # not approved yet: the printout gives each agent in full
+    code, out = p.script(PLAN)
+    assert code == 0, out
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    assert out.index("5. builder") < out.index("2. verifier"), "agent 5 is listed before the agent that waits for it"
+    assert "Can start now: agents 1 (writer), 3 (builder), 4 (builder) and 5 (builder)." in out
+    assert "It waits for agents 1 (writer) and 5 (builder)." in out
+    (p.root / f"work/{TASK}/reports").mkdir(parents=True, exist_ok=True)
+    (p.root / f"work/{TASK}/reports/BUILD_d.md").write_text("# Report\n", encoding="utf-8")
+    code, out, err = plain_words(p)
+    assert "Can start now: agents 1 (writer), 3 (builder) and 4 (builder)." in out and "5. builder" not in out
+
+
+def test_a_cycle_of_waits_fails(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    data = later_waits(p)
+    data["agents"][4]["after"] = [2]
+    out = failing(p, data)
+    assert "plan: agents 2 and 5 wait for each other through 'after', a cycle, so none of them can start" in out
+    code, out, err = plain_words(p)
+    assert out.index("4. builder") < out.index("2. verifier") < out.index("5. builder"), "the cycle comes last"
+    data["agents"][0]["after"] = [2]
+    data["agents"][4]["after"] = []
+    assert "agents 1 and 2 wait for each other" in failing(p, data)
+
+
+def test_a_wait_on_a_later_agent_counts_for_the_overlap(tmp_path):
+    p = Project(tmp_path)
+    data = later_waits(p)
+    data["agents"][2]["writes"] = [f"work/{TASK}/reports/BUILD_b.md", "tools/d.py"]
+    out = failing(p, data)
+    assert "agent 3 (builder) and agent 5 (builder) run at the same time, and both write tools/d.py" in out
+    data["agents"][2]["after"] = [5]
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 0, out
+
+
+def test_after_by_brief_passes(tmp_path):
+    p = Project(tmp_path)
+    p.save(plan(agents=[dict(plan()["agents"][0]), dict(plan()["agents"][1], after=[WRITER])]))
+    code, out = p.script(PLAN)
+    assert code == 0, out
+
+
+def test_two_agents_at_the_same_time_writing_one_file_fail(tmp_path):
+    p = Project(tmp_path)
+    data = full_job(p)
+    data["agents"][3]["after"] = []   # the correction no longer waits for the writer
+    out = failing(p, data)
+    assert ("plan: agent 1 (writer) and agent 4 (correction) run at the same time, and both write "
+            f"{OUTPUT}. Two agents that run at the same time never write the same file: if agent 4 must wait, "
+            "add 1 to its 'after'") in out
+    assert "no common file between agents that run at the same time: FAIL" in out
+
+
+def test_a_wait_through_another_agent_counts(tmp_path):
+    p = Project(tmp_path)
+    data = full_job(p)
+    data["agents"][3]["after"] = [3]   # the correction waits for the reader, which waits for the writer
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 0, out
+    assert "no common file between agents that run at the same time: PASS" in out
+
+
+def test_a_file_inside_a_folder_the_other_writes_fails(tmp_path):
+    p = Project(tmp_path)
+    p.brief(LATER)
+    data = plan()
+    data["agents"].append({"role": "builder", "agent_type": "opus-high", "brief": LATER, "outside_reader": "none",
+                           "writes": ["tools/"]})
+    out = failing(p, data)
+    assert "plan: agent 1 (writer) and agent 3 (builder) run at the same time, and both write tools/parser.py" in out
+    data["agents"][2]["writes"] = ["tools/other/"]
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 0, "tools/other and tools/parser.py share no file"
+
+
+EIGHT = [["tools/a.py"], ["tests/test_a.py", "tools/a.py"], ["tools/a.py", "docs/a.md"],
+         ["tools/b.py"], ["tests/test_b.py", "tools/b.py"],
+         ["docs/guide/"], ["docs/guide/one.md"], ["docs/guide/two.md"]]
+
+
+def bundled(p, *builders, **extra):
+    """The plan with builders, each given its items' numbers in EIGHT; they run at the same time."""
+    data = plan()
+    data["agents"] = []
+    for n, numbers in enumerate(builders, 1):
+        brief = f"work/{TASK}/briefs/BRIEF_parser_build{n}.md"
+        p.brief(brief)
+        items = [{"what": f"item {k}", "writes": EIGHT[k - 1]} for k in numbers]
+        data["agents"].append({"role": "builder", "agent_type": "opus-high", "brief": brief, "outside_reader": "none",
+                               "writes": sorted({w for it in items for w in it["writes"]}), "items": items, **extra})
+    p.save(data)
+    return p.script(PLAN)
+
+
+def test_the_cause_eight_items_in_three_groups_and_no_reason_fail(tmp_path):
+    p = Project(tmp_path)
+    code, out = bundled(p, range(1, 9))
+    assert code == 1, out
+    assert ("agent 1 (builder): its 8 items fall into 3 groups that write nothing in common: "
+            "items 1, 2, 3 (docs/a.md, tests/test_a.py, tools/a.py); items 4, 5 (tests/test_b.py, tools/b.py); "
+            "items 6, 7, 8 (docs/guide, docs/guide/one.md, docs/guide/two.md). Split it into 3 agents") in out
+
+
+def test_the_cause_split_into_three_builders_passes(tmp_path):
+    p = Project(tmp_path)
+    code, out = bundled(p, (1, 2, 3), (4, 5), (6, 7, 8))
+    assert code == 0, out
+
+
+def test_the_cause_with_a_reason_passes(tmp_path):
+    p = Project(tmp_path)
+    code, out = bundled(p, range(1, 9), bundled_because="the three parts share one design the builder must hold")
+    assert code == 0, out
+
+
+def test_the_cause_split_wrongly_runs_into_rule_9(tmp_path):
+    p = Project(tmp_path)
+    code, out = bundled(p, (1, 2), (3, 4, 5), (6, 7, 8), bundled_because="x")
+    assert code == 1
+    assert "agent 1 (builder) and agent 2 (builder) run at the same time, and both write tools/a.py" in out
+
+
+def test_bundling_fields_are_checked(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["items"] = [{"writes": ["tools/parser.py"]}, {"writes": ["tools/other.py"]}]
+    data["agents"][0]["bundled_because"] = "one design"
+    out = failing(p, data)
+    assert "item 2 writes tools/other.py, which is not in the agent's 'writes'" in out
+    data["agents"][0]["items"] = [{"what": "no writes"}]
+    out = failing(p, data)
+    assert "field 'items' is " in out and "objects that each list their own 'writes'" in out
+    data["agents"][0]["items"] = [{"writes": ["tools/parser.py"]}]
+    data["agents"][0]["bundled_because"] = ""
+    out = failing(p, data)
+    assert "field 'bundled_because' is \"\", not a text" in out
+
+
+def test_one_group_of_items_needs_no_reason(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["items"] = [{"writes": ["tools/parser.py"]}, {"writes": ["tools/parser.py", "tests/test_parser.py"]}]
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 0, out
+
+
+def test_a_private_folder_moves_the_plan_and_its_briefs(tmp_path, monkeypatch):
+    """With a private folder, the plan and its briefs live under data/work/; the rules are the same."""
+    monkeypatch.setenv("PROJECT_PATHS_PRIVATE", "data")
+    p = Project(tmp_path)
+    data = plan()
+    for a in data["agents"]:
+        a["brief"] = "data/" + a["brief"]
+        p.brief(a["brief"], "# Brief\n\n" + (SIZE_FULL if a["role"] == "verifier" else ""))
+    data["agents"][1]["writes"] = ["data/work/parser/reports/VERIFY_parser.md"]
+    for a in data["agents"]:
+        a["summary"] = "does its part of the job"
+    module = load(p.root / "tools/check_plan.py")
+    data["approvals"] = [{"fingerprint": module.fingerprint(data), "parts": module.part_digests(data)}]
+    path = p.root / "data" / "work" / TASK / f"PLAN_{TASK}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data), encoding="utf-8")
+    code, out = p.script("data/" + PLAN, "--approved")
+    assert code == 0, out
+    assert p.hook(prompt=f"Carry out the brief data/{WRITER}.")[0] == 0
+    data["agents"][1]["writes"] = ["tools/"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    code, out = p.script("data/" + PLAN)
+    assert code == 0, "the verifier waits for the writer"
+    del data["agents"][1]["after"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    code, out = p.script("data/" + PLAN)
+    assert code == 1 and "both write tools/parser.py" in out
+    assert p.hook(prompt=f"Carry out the brief data/{WRITER}.")[0] == 2
+
+
+# --- the quick mode -------------------------------------------------------------
+
+def quick(**changes):
+    """A quick plan: brief and agent type only; no maker fields, no writes, no after."""
+    return plan(**{"mode": "quick", "approved": "quick", "agents": [
+        {"role": "writer", "agent_type": "opus-high", "brief": WRITER},
+        {"role": "verifier", "agent_type": "verifier", "brief": CHECK, "size": "small",
+         "size_reason": "a few lines"}], **changes})
+
+
+def test_a_quick_plan_with_the_owner_s_word_passes(tmp_path):
+    p = Project(tmp_path)
+    p.brief(CHECK, "# Brief\n\n" + SIZE_SMALL)
+    p.save(quick())
+    code, out = p.script(PLAN, "--approved")
+    assert code == 0, out
+    assert "mode quick: the maker and correction rules (1 to 7) and the write rules (9, 10) are not run" in out
+
+
+def test_a_quick_plan_with_an_empty_approval_fails(tmp_path):
+    p = Project(tmp_path)
+    p.save(quick(approved=" "))
+    code, out = p.script(PLAN, "--approved")
+    assert code == 1 and "not approved: field 'approved' is empty" in out
+    code, err = p.hook()
+    assert code == 2 and "not approved" in err
+
+
+def test_a_quick_plan_keeps_the_type_and_brief_rules(tmp_path):
+    p = Project(tmp_path)
+    data = quick()
+    data["agents"][0]["agent_type"] = "verifier"
+    data["agents"][1]["brief"] = WRITER
+    out = failing(p, data)
+    assert "takes a check's role" in out and "already named by agent 1" in out
+
+
+def test_a_quick_plan_keeps_the_size_line_of_a_check_s_brief(tmp_path):
+    p = Project(tmp_path)
+    out = failing(p, quick())
+    assert f"the brief {CHECK} says \"Check size: full\", but the plan gives the check the size \"small\"" in out
+
+
+def test_an_unknown_mode_fails(tmp_path):
+    p = Project(tmp_path)
+    out = failing(p, quick(mode="fast"))
+    assert "plan: field 'mode' is \"fast\", not \"full\" or \"quick\"" in out
+
+
+def test_a_full_plan_without_writes_still_fails(tmp_path):
+    p = Project(tmp_path)
+    out = failing(p, quick(mode="full"))
+    assert "field 'writes' is missing" in out and "field 'outside_reader' missing" in out
+
+
+def test_a_quick_plan_s_launch_is_checked_by_the_hook(tmp_path):
+    p = Project(tmp_path)
+    p.brief(CHECK, "# Brief\n\n" + SIZE_SMALL)
+    p.save(quick())
+    assert p.hook()[0] == 0
+    code, err = p.hook(kind="opus-xhigh")
+    assert code == 2 and "is not the type the plan" in err
+    p.brief(LATER)
+    code, err = p.hook(prompt=f"Carry out {LATER}.")
+    assert code == 2 and "no agent of the plan" in err
+    code, err = p.hook(model="opus")
+    assert code == 2 and "sets the model" in err
+    code, err = p.hook(prompt=f"Carry out {WRITER}, then the check {CHECK}.")
+    assert code == 2 and "names 2 briefs" in err
+
+
+# --- the check level and the reader's persona (rules 2, 12 and 13) ----------------------
+
+KEPT = {"full": ("writer", "verifier", "reader", "correction", "delta check"),
+        "verifier": ("writer", "verifier", "correction"),
+        "reader": ("writer", "reader", "correction"),
+        "maker": ("writer", "correction")}
+
+
+def test_the_script_holds_the_project_s_answer():
+    """The rendered script's level is the project's answer to the Copier question check_level."""
+    found = LEVEL_LINE.findall((ROOT / "tools/check_plan.py").read_text(encoding="utf-8"))
+    assert len(found) == 1 and found[0] in KEPT, found
+    answers = ROOT / ".copier-answers.yml"
+    if answers.is_file():
+        assert re.search(rf"^check_level: {found[0]}$", answers.read_text(encoding="utf-8"), re.M)
+
+
+def test_a_plan_takes_the_project_s_level_unless_it_names_another(tmp_path):
+    p = Project(tmp_path, level="maker")
+    out = failing(p)
+    assert "check level maker: the project's" in out
+    assert ("- agent 2 (verifier): the plan's check level is \"maker\", which runs no verifier (records/RULES.md, "
+            "section 4.6). Take the agent out of the plan; or, with the owner's word for this job, set "
+            "'check_level' to a level that runs it and quote their word in 'approved'") in out
+    p.save(plan(check_level="full", approved="yes, go ahead, with a verifier"))
+    code, out = p.script(PLAN, "--approved")
+    assert code == 0, out
+    assert "check level full: named by the plan; the project's is maker" in out
+
+
+def test_an_unknown_level_fails(tmp_path):
+    p = Project(tmp_path)
+    out = failing(p, plan(check_level="light"))
+    assert "- plan: field 'check_level' is \"light\", not one of \"full\", \"verifier\", \"reader\", \"maker\"" in out
+    p = Project(tmp_path / "project", level="")
+    out = failing(p)
+    assert "the project's check level, PROJECT_LEVEL, is \"\", not one of" in out
+
+
+@pytest.mark.parametrize("level", list(KEPT))
+def test_each_level_refuses_the_agents_it_does_not_run(tmp_path, level):
+    p = Project(tmp_path, level=level)
+    data = full_job(p)
+    code, out = p.script(PLAN)
+    refused = {m.group(1) for m in re.finditer(r"which runs no ([a-z ]+) \(", out)}
+    assert refused == {a["role"] for a in data["agents"]} - set(KEPT[level]), out
+    assert (code == 0) == (level == "full"), out
+    data["agents"] = [dict(a, after=[1]) if k else a for k, a in enumerate(data["agents"]) if a["role"] in KEPT[level]]
+    p.save(data)
+    code, out = p.script(PLAN, "--approved")
+    assert code == 0, out
+    assert f"only the agents of the check level {level}: PASS" in out
+
+
+def test_a_small_check_is_a_check_at_every_level(tmp_path):
+    for level, runs in (("verifier", True), ("reader", False), ("maker", False)):
+        p = Project(tmp_path / level, level=level)
+        p.brief(CHECK, "# Brief\n\n" + SIZE_SMALL)
+        data = plan()
+        data["agents"][1].update(role="small check", agent_type="opus-high", size="small")
+        p.save(data)
+        code, out = p.script(PLAN)
+        assert (code == 0) == runs and ("which runs no small check" in out) != runs, out
+
+
+def test_a_document_read_outside_has_its_reader_at_the_levels_that_run_one(tmp_path):
+    p = Project(tmp_path, level="verifier")
+    outside(p)
+    code, out = p.script(PLAN)
+    assert code == 0, out
+    p = Project(tmp_path / "reader", level="reader")
+    data = outside(p)
+    del data["agents"][1]
+    out = failing(p, data)
+    assert "its document has 0 checks (none) but 0 readers listed after it. Add 1 agent with the role \"reader\"" in out
+
+
+def test_a_reader_carries_its_persona_and_the_owner_s_answer(tmp_path):
+    p = Project(tmp_path)
+    data = outside(p, reader={})
+    code, out = p.script(PLAN)
+    assert code == 0 and f"agent 3 (reader, opus-high, as {json.dumps(PERSONA['persona'])}, " in out, out
+    broken = json.loads(json.dumps(data))
+    for key in ("persona", "persona_approved"):
+        del broken["agents"][2][key]
+        out = failing(p, broken)
+        assert f"- agent 3 (reader): field '{key}' is missing" in out
+    broken["agents"][2].update(persona=" ", persona_approved=PERSONA["persona_approved"])
+    out = failing(p, broken)
+    assert "field 'persona' is \" \": name who the reader is and what they do with the document" in out
+
+
+def test_only_a_reader_has_a_persona(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][1].update(PERSONA)
+    out = failing(p, data)
+    assert "agent 2 (verifier): field 'persona' is set, but the role \"verifier\" is not \"reader\"" in out
+
+
+def test_no_persona_is_asked_where_the_level_runs_no_reader(tmp_path):
+    p = Project(tmp_path, level="maker")
+    data = outside(p, reader={})
+    del data["agents"][2]["persona"]
+    out = failing(p, data)
+    assert "which runs no reader" in out and "field 'persona'" not in out
+
+
+def test_the_level_reader_asks_each_reader_s_persona(tmp_path):
+    p = Project(tmp_path, level="reader")
+    data = outside(p, reader={})
+    del data["agents"][1]   # the level reader runs no verifier
+    p.save(data)
+    code, out = p.script(PLAN)
+    assert code == 0, out
+    del data["agents"][1]["persona"]
+    out = failing(p, data)
+    assert "- agent 2 (reader): field 'persona' is missing" in out
+
+
+def test_a_quick_plan_keeps_the_level_and_the_persona(tmp_path):
+    p = Project(tmp_path, level="maker")
+    p.brief(CHECK, "# Brief\n\n" + SIZE_SMALL)
+    out = failing(p, quick())
+    assert "which runs no verifier" in out
+    p = Project(tmp_path / "persona")
+    p.brief(CHECK, "# Brief\n\n" + SIZE_SMALL)
+    p.brief(READ)
+    data = quick()
+    data["agents"].append({"role": "reader", "brief": READ, "agent_type": "opus-high"})
+    out = failing(p, data)
+    assert "agent 3 (reader): field 'persona' is missing" in out
+    data["agents"][2].update(PERSONA)
+    p.save(data)
+    code, out = p.script(PLAN, "--approved")
+    assert code == 0, out
+
+
+def test_the_hook_refuses_a_launch_the_level_does_not_run(tmp_path):
+    p = Project(tmp_path, level="maker")
+    code, err = p.hook()
+    assert code == 2 and "which runs no verifier" in err
+    p.save(plan(check_level="verifier"))
+    assert p.hook()[0] == 0
+
+
+def test_the_hook_refuses_a_reader_without_its_persona(tmp_path):
+    p = Project(tmp_path)
+    data = outside(p, reader={})
+    assert p.hook(prompt=f"Your brief: {READ}")[0] == 0
+    del data["agents"][2]["persona_approved"]
+    p.save(data)
+    code, err = p.hook(prompt=f"Your brief: {READ}")
+    assert code == 2 and "field 'persona_approved' is missing" in err
+
+
+# --- the plan in plain words (--plain) ----------------------------------------------
+
+PLAIN_FILES = FILES + ("tools/detect_codes.py", "tools/code_allow.txt")
+NOTES = f"work/{TASK}/briefs/BRIEF_parser_notes.md"
+READ3 = f"work/{TASK}/briefs/BRIEF_parser_read3.md"
+TITLES = {WRITER: "write the summary", CHECK: "verify the summary", READ: "read the summary as its reader",
+          FIX: "apply the findings", DELTA: "check the corrections", READ2: "read the corrected summary"}
+SECOND = {"decision": "Does the summary keep the examples of the old tool?",
+          "lean": "Keep two short examples",
+          "strongest_other": "Drop every example",
+          "reason": "Two examples show the format faster than words alone, unlike dropping every example."}
+
+
+def titled(p):
+    """Each brief written so far opens with "# Brief: <its title>"."""
+    for rel, title in TITLES.items():
+        path = p.root / rel
+        if path.is_file():
+            text = path.read_text(encoding="utf-8").replace("# Brief\n", f"# Brief: {title}\n", 1)
+            path.write_text(text, encoding="utf-8")
+
+
+def plain_words(p):
+    """The script's run with --plain: (exit code, standard output, standard error)."""
+    r = subprocess.run([sys.executable, str(p.root / "tools/check_plan.py"), PLAN, "--plain"],
+                       capture_output=True, text=True, cwd=p.root)
+    return r.returncode, r.stdout, r.stderr
+
+
+def detected(p, text):
+    """The code detector's flags in `text`, one line each; "" when it flags nothing."""
+    r = subprocess.run([sys.executable, str(p.root / "tools/detect_codes.py"), "-"], input=text,
+                       capture_output=True, text=True, cwd=p.root)
+    return r.stdout + r.stderr
+
+
+def test_the_plain_words_give_the_job_each_agent_and_the_decisions(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    data = full_job(p)
+    data["decisions"] = [dict(DECISION, ruled='"the two formats, yes"'), SECOND]
+    p.save(data, approve=False)
+    titled(p)
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    assert err == ""
+    assert "yes, go ahead" not in out and "Which log formats" not in out, "past approvals and ruled decisions leave it"
+    for line in [
+        f'**The plan of the job "parser"** (`{PLAN}`)',
+        "- Goal: a parser for the log files.",
+        "- Cost: about 300,000 tokens.",
+        "- Check level: full, the project's level (`records/RULES.md`, section 4.6, says which checks each "
+        "level runs).",
+        f"0 agents finished, 1 decision ruled and 0 approvals are in `{PLAN}`.",
+        "No approval of yours is recorded yet, so the plan is printed whole.",
+        "Can start now: agent 1 (writer).",
+        "1. writer, on opus-high: write the summary. It waits for no other agent. Its document's reader: the "
+        f'project\'s users. Your answer on its outline: "yes, that outline". Brief: `{WRITER}`.',
+        f"2. verifier, on verifier, a full check: verify the summary. It waits for agent 1 (writer). Brief: `{CHECK}`.",
+        "3. reader, on opus-high: read the summary as its reader. It waits for agent 1 (writer). It reads the "
+        "document as a new member of the team, setting up the parser on their first day. Your answer on that: "
+        '"yes, a new member of the team on their first day".',
+        "4. correction, on opus-high: apply the findings. It waits for agents 2 (verifier) and 3 (reader).",
+        "5. delta check, on opus-high, a small check: check the corrections. It waits for agent 4 (correction).",
+        "- Does the summary keep the examples of the old tool? Lean: Keep two short examples. Strongest other: "
+        "Drop every example. Why: Two examples show the format faster than words alone, unlike dropping every "
+        "example.",
+        "**The decisions still open**",
+    ]:
+        assert line in out, line
+    assert out.index("1. writer") < out.index("4. correction") < out.index("6. reader")
+    assert out.rstrip().splitlines()[-3] == "The plan check passes."
+    assert out.rstrip().splitlines()[-1].startswith("The plan's fingerprint: ")
+
+
+VARIANTS = {"the project's level": ({}, "- Check level: full, the project's level ("),
+            "full named": ({"check_level": "full"}, "- Check level: full, the project's level, named in the plan ("),
+            "verifier": ({"check_level": "verifier"},
+                         "- Check level: verifier, for this job only; the project's level is full ("),
+            "reader": ({"check_level": "reader"}, "- Check level: reader, for this job only;"),
+            "maker": ({"check_level": "maker"}, "- Check level: maker, for this job only;"),
+            "no level": ({"check_level": "every"}, '- Check level: "every", which is not a check level.'),
+            "quick": ({"mode": "quick"}, "- Mode: quick, for a small job whose output no outside reader uses.")}
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_the_plain_words_hold_no_code_the_detector_flags(tmp_path, variant):
+    """Only file paths stand in code marks, and the script's own words hold no code, in each line it can print."""
+    changes, line = VARIANTS[variant]
+    p = Project(tmp_path, files=PLAIN_FILES)
+    data = full_job(p)
+    data["agents"][0]["outline"] = "shape ruled: the job record, its second session"
+    data.update(changes, goal="a short summary of the parser's report", done_when="the owner approves the summary",
+                decisions=[dict(DECISION, ruled="the two formats"), SECOND, "not a decision"])
+    data["agents"][3].update(structural=True, structure_approved='"yes, merge the two parts"')
+    data["agents"] += [
+        {"role": "writer", "agent_type": "opus-high", "brief": NOTES, "outside_reader": "the owner",
+         "outline": "", "made_from": [], "after": ["no such brief"], "writes": ["work/parser/notes.md"]},
+        {"role": "reader", "agent_type": "opus-high", "brief": READ3, "after": [7],
+         "writes": [f"work/{TASK}/reports/REVIEW_parser3.md"]},
+        "not an agent",
+    ]
+    p.save(data, fill=False)
+    titled(p)
+    code, out, err = plain_words(p)
+    assert code == 1, out + err
+    assert line in out
+    assert "a code in the plain words" not in err
+    assert detected(p, out) == ""
+    assert all("/" in span for span in re.findall(r"`([^`\n]+)`", out))
+    for words in ["You ruled its shape already: the job record, its second session.",
+                  "It changes the document's structure. Your answer on that: \"yes, merge the two parts\".",
+                  "7. writer, on opus-high: its brief is not written yet. What it waits for cannot be read.",
+                  "Your answer on its outline: none yet.", "Who it reads as: not asked yet.",
+                  "9. An entry that is not an agent.", "- An entry that is not a decision.",
+                  "The plan check fails: run it without the plain mode for its reasons."]:
+        if variant != "quick" or "outline" not in words and "structure" not in words and "shape" not in words:
+            assert words in out, words
+
+
+def test_a_code_in_the_plain_words_is_named_on_standard_error(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    assert plain_words(p)[0] == 0
+    data = plan()
+    data["agents"][0]["summary"] = "fix T-001 in the parser"
+    p.save(data, approve=False)
+    code, out, err = plain_words(p)
+    assert code == 1
+    assert "1. writer, on opus-high: fix T-001 in the parser." in out
+    assert "a code in the plain words, CODE T-001" in err
+
+
+def test_the_plain_words_write_no_file(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    full_job(p)
+    before = {f: f.stat().st_mtime_ns for f in p.root.rglob("*")}
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    assert {f: f.stat().st_mtime_ns for f in p.root.rglob("*")} == before
+
+
+def test_plain_goes_with_no_other_option_and_needs_a_readable_plan(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    for args in ([PLAN, "--plain", "--approved"], [PLAN, "--plain", "--plain"], ["--plain"]):
+        code, out = p.script(*args)
+        assert code == 2 and "[--approved | --plain]" in out, args
+    p.save(None, raw="{")
+    code, out, err = plain_words(p)
+    assert code == 2 and out == "" and "the plan cannot be read" in err
+
+
+def test_a_quick_plan_not_yet_approved_in_plain_words(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    data = plan(mode="quick", approved="")
+    del data["agents"][1]["after"]
+    p.save(data, approve=False)
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    assert "- Mode: quick, for a small job whose output no outside reader uses." in out
+    assert "Your approval" not in out and "0 agents finished, 0 decisions ruled and 0 approvals are in" in out
+    assert "waits for" not in out, "a quick plan reads 'after' only where it is given"
+    assert "**The decisions still open**\n\nNone." in out
+
+
+def approved_then_changed(p, change):
+    """The plan as saved, with the owner's approval of it (Project.save), changed by `change` and
+    saved again with that approval kept: a plan the owner approved before the change."""
+    data = json.loads((p.root / PLAN).read_text(encoding="utf-8"))
+    change(data)
+    p.save(data, approve=False)
+    return data
+
+
+def test_after_an_approval_the_printout_gives_in_full_only_what_changed(tmp_path):
+    """The owner's standing instruction: a part unchanged since the last approval is marked unchanged
+    (the goal, the cost), and only what changed is printed in full; each agent not finished is printed in full,
+    marked when it changed (the owner's ruling on the printout)."""
+    p = Project(tmp_path, files=PLAIN_FILES)
+    p.save(plan(done_when="the owner approves the parser", decisions=[SECOND]))
+
+    def change(data):
+        data["cost"] = "about 400,000 tokens"
+        data["agents"][1]["summary"] = "verify the parser against ten log files"
+        data["decisions"].append(dict(DECISION))
+
+    approved_then_changed(p, change)
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    for line in [
+        "- Goal: unchanged since your last approval.",
+        "- Done when: unchanged since your last approval.",
+        "- Cost, changed since your last approval: about 400,000 tokens.",
+        "- Check level: full, the project's level (",
+        "Can start now: agent 1 (writer).",
+        f"1. writer, on opus-high: write the summary. It waits for no other agent. Brief: `{WRITER}`.",
+        "2. verifier, on verifier, a full check (changed since your last approval): verify the parser against ten "
+        f"log files. It waits for agent 1 (writer). Brief: `{CHECK}`.",
+        "- Does the summary keep the examples of the old tool? Lean, strongest other and why: unchanged since "
+        "your last approval.",
+        "- Which log formats does the parser read first? Lean: The two formats in use today. Strongest other: "
+        "Every format the old tool read. Why: The old tool's rare formats have had no file in a year, so they "
+        "can wait.",
+    ]:
+        assert line in out, line
+    assert "a parser for the log files" not in out and "the owner approves the parser" not in out
+    assert "Taken out" not in out and detected(p, out) == ""
+    assert out.splitlines()[1:3] == ["", "- Goal: unchanged since your last approval."], "no line under the title"
+    assert out.rstrip().splitlines()[-1].startswith("The plan's fingerprint: ")
+
+
+def test_the_printout_marks_an_unchanged_plan_and_names_the_parts_taken_out(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    p.save(plan(done_when="the owner approves the parser"))
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    for line in ["Nothing changed since your last approval: each agent not finished is printed in full, and each "
+                 "other part is marked unchanged.",
+                 "- Cost: unchanged since your last approval.",
+                 "2. verifier, on verifier, a full check: verify the summary. It waits for agent 1 (writer)."]:
+        assert line in out, line
+    assert "since your last approval)" not in out, "no agent marked"
+
+    def change(data):
+        del data["done_when"]
+        data["agents"].pop()
+
+    approved_then_changed(p, change)
+    code, out, err = plain_words(p)
+    assert out.splitlines()[1:4] == ["", "Taken out since your last approval: the line on when the job is done and 1 "
+                                     "agent (the plan had 2, it has 1).", ""]
+    assert "- Cost: unchanged since your last approval." in out and "2. verifier" not in out
+    assert "Done when" not in out and "1. writer, on opus-high: write the summary. It waits for no other agent." in out
+    assert detected(p, out) == ""
+
+
+def test_an_agent_added_since_the_approval_is_marked_added(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    p.save(plan(agents=plan()["agents"][:1]))
+    p.brief(CHECK, "# Brief\n\n" + SIZE_FULL)
+    approved_then_changed(p, lambda data: data["agents"].append(dict(plan()["agents"][1], summary="verify it")))
+    code, out, err = plain_words(p)
+    assert code == 0, out + err   # the plan of two agents, as approved plans run
+    assert "2. verifier, on verifier, a full check (added since your last approval): verify it." in out
+    assert "1. writer, on opus-high: write the summary." in out
+
+
+def approved_cost(p, cost):
+    """The plan saved and approved by the owner, as the hook after the card records it (record_approval()); then
+    its cost changed to `cost`; the printout's line on the cost."""
+    p.save(plan(), approve=False)
+    plan_module(p).record_approval(p.root / PLAN, "Approve the plan (Recommended)", "2026-12-15T10:00:00")
+    data = json.loads((p.root / PLAN).read_text(encoding="utf-8"))
+    assert data["approvals"][-1]["cost_length"] == len("about 300,000 tokens")
+    data["cost"] = cost
+    p.save(data, approve=False)
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    return next(line for line in out.splitlines() if line.startswith("- Cost"))
+
+
+def test_a_cost_lengthened_at_its_end_prints_only_the_part_added(tmp_path):
+    """The owner's ruling on the cost: only what was added since the last approval."""
+    p = Project(tmp_path, files=PLAIN_FILES)
+    line = approved_cost(p, "about 300,000 tokens. Then 100,000 more for the second round.")
+    assert line == "- Cost, the part added since your last approval: Then 100,000 more for the second round."
+
+
+def test_a_cost_edited_inside_prints_whole_marked_changed(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    line = approved_cost(p, "about 350,000 tokens. Then 100,000 more for the second round.")
+    assert line == ("- Cost, changed since your last approval: about 350,000 tokens. Then 100,000 more for the second "
+                    "round.")
+
+
+def test_a_cost_unchanged_or_with_no_recorded_length(tmp_path):
+    """An approval that recorded no length, made before the length was kept: the cut is found by its fingerprint."""
+    p = Project(tmp_path, files=PLAIN_FILES)
+    p.save(plan())
+    assert "- Cost: unchanged since your last approval." in plain_words(p)[1]
+    approved_then_changed(p, lambda data: data.update(cost="about 300,000 tokens, and a day."))
+    assert "- Cost, the part added since your last approval: and a day." in plain_words(p)[1]
+    approved_then_changed(p, lambda data: data.update(cost="about 350,000 tokens, and a day."))
+    assert "- Cost, changed since your last approval: about 350,000 tokens, and a day." in plain_words(p)[1], \
+        "a cost edited inside is given whole"
+
+
+def approved_goal(p, goal, length=True):
+    """The plan saved and approved as the hook after the card records it, then its goal changed to `goal`; with
+    length False, the approval as one made before the goal's length was kept; the printout's line on the goal."""
+    p.save(plan(), approve=False)
+    plan_module(p).record_approval(p.root / PLAN, "Approve the plan (Recommended)", "2026-12-15T10:00:00")
+    data = json.loads((p.root / PLAN).read_text(encoding="utf-8"))
+    assert data["approvals"][-1]["goal_length"] == len(plan()["goal"])
+    if not length:
+        del data["approvals"][-1]["goal_length"]
+    data["goal"] = goal
+    p.save(data, approve=False)
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    return next(line for line in out.splitlines() if line.startswith("- Goal"))
+
+
+@pytest.mark.parametrize("length", [True, False])
+def test_a_goal_lengthened_at_its_end_prints_only_the_part_added(tmp_path, length):
+    """The open to-do item: the goal was printed whole, about 9,000 characters with the cost, at each printout."""
+    p = Project(tmp_path, files=PLAIN_FILES)
+    line = approved_goal(p, plan()["goal"] + " Round C: the privacy test and three fixes.", length)
+    assert line == "- Goal, the part added since your last approval: Round C: the privacy test and three fixes."
+
+
+def test_a_goal_edited_inside_prints_whole_marked_changed(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    line = approved_goal(p, "a parser for the logs and the traces.")
+    assert line == "- Goal, changed since your last approval: a parser for the logs and the traces."
+
+
+def test_a_plan_with_no_approval_or_none_with_parts_prints_whole(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    p.save(plan(done_when="the owner approves the parser"), approve=False)
+    whole = ["- Goal: a parser for the log files.", "- Done when: the owner approves the parser.",
+             "- Cost: about 300,000 tokens.", "1. writer, on opus-high: write the summary. It waits for no other agent.",
+             "2. verifier, on verifier, a full check: verify the summary. It waits for agent 1 (writer)."]
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    assert "No approval of yours is recorded yet, so the plan is printed whole." in out and "unchanged" not in out
+    for line in whole:
+        assert line in out, line
+    approved_then_changed(p, lambda data: data.update(approvals=[{"fingerprint": "0000abcd", "answer": "Approve"}]))
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    assert "Your last approval recorded no parts of the plan to compare with, so the plan is printed whole." in out
+    assert "unchanged" not in out
+    for line in whole:
+        assert line in out, line
+
+
+# --- the hook -----------------------------------------------------------------
+
+def test_a_launch_in_an_approved_plan_with_its_type_passes(tmp_path):
+    p = Project(tmp_path)
+    code, err = p.hook()
+    assert code == 0, err
+    assert p.hook(prompt=f"Check the work. Your brief: {p.root / CHECK}", kind="verifier")[0] == 0
+
+
+def test_the_wrong_type_is_refused(tmp_path):
+    p = Project(tmp_path)
+    code, err = p.hook(kind="opus-xhigh")
+    assert code == 2 and "is not the type the plan" in err and '"opus-high"' in err
+
+
+def test_a_brief_no_plan_names_is_refused(tmp_path):
+    p = Project(tmp_path)
+    p.brief(LATER)
+    code, err = p.hook(prompt=f"Carry out {LATER}.")
+    assert code == 2 and "no agent of the plan" in err
+
+
+def test_a_brief_whose_folder_holds_no_plan_is_refused(tmp_path):
+    p = Project(tmp_path)
+    p.brief("work/other/briefs/BRIEF_other.md")
+    code, err = p.hook(prompt="Carry out work/other/briefs/BRIEF_other.md.")
+    assert code == 2 and "holds no plan" in err
+
+
+def test_an_unapproved_plan_is_refused(tmp_path):
+    p = Project(tmp_path)
+    p.save(plan(approved=""))
+    code, err = p.hook()
+    assert code == 2 and "not approved" in err
+
+
+def test_a_failing_plan_is_refused(tmp_path):
+    p = Project(tmp_path)
+    p.save(plan(cost=""))
+    code, err = p.hook()
+    assert code == 2 and "does not pass" in err
+
+
+def test_a_plan_missing_its_reader_is_refused_and_with_it_passes(tmp_path):
+    p = Project(tmp_path)
+    outside(p)
+    code, err = p.hook()
+    assert code == 2 and "but 0 readers listed after it" in err
+    outside(p, reader={})
+    assert p.hook()[0] == 0
+    assert p.hook(prompt=f"Read the document as its reader would. Your brief: {READ}")[0] == 0
+
+
+def test_a_model_parameter_is_refused(tmp_path):
+    p = Project(tmp_path)
+    code, err = p.hook(model="opus")
+    assert code == 2 and "sets the model" in err
+
+
+def test_a_launch_with_no_type_is_refused(tmp_path):
+    p = Project(tmp_path)
+    code, err = p.hook(kind=None)
+    assert code == 2 and "names no agent type" in err
+
+
+def test_a_launch_that_names_no_brief_is_refused(tmp_path):
+    p = Project(tmp_path)
+    code, err = p.hook(prompt="Look around and fix what you find.")
+    assert code == 2 and "names no brief" in err
+
+
+def test_a_later_brief_may_be_unwritten_but_the_launched_one_must_exist(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"].append({"role": "writer", "agent_type": "opus-high", "brief": LATER, "outside_reader": "none",
+                           "writes": ["tools/fix.py"]})
+    p.save(data)
+    assert p.hook()[0] == 0
+    code, err = p.hook(prompt=f"Carry out {LATER}.")
+    assert code == 2 and "does not exist" in err
+
+
+def test_every_workflow_call_is_refused(tmp_path):
+    p = Project(tmp_path)
+    code, err = p.hook(tool="Workflow")
+    assert code == 2 and "Workflow tool" in err
+
+
+def test_other_tools_pass(tmp_path):
+    p = Project(tmp_path)
+    assert p.hook(tool="Bash")[0] == 0
+
+
+def test_bad_input_is_refused(tmp_path):
+    p = Project(tmp_path)
+    for raw in ("", "not json", "[]", '{"tool_name": "Agent"}',
+                '{"tool_name": "Agent", "tool_input": {"subagent_type": "opus-high"}}'):
+        code, err = p.hook(raw=raw)
+        assert code == 2 and "Refused by the plan hook" in err, raw
+
+
+def test_a_fault_of_the_hook_refuses_the_launch(tmp_path):
+    """Its script tools/check_plan.py missing: the launch is refused, the error said and a "fault" line logged."""
+    p = Project(tmp_path, files=("tools/relaunch.py", "tools/transcript.py", "tools/project_paths.py",
+                                       ".claude/hooks/check_plan_hook.py", "tools/hook_log.py"))
+    code, err = p.hook()
+    assert code == 2 and "the hook itself failed" in err
+    rows = [json.loads(x) for x in (p.root / ".claude/state/hook_log.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [(r["hook"], r["result"], r["session"]) for r in rows] == [("check_plan_hook", "fault", "s1")]
+
+
+def test_a_log_it_cannot_load_is_said_and_the_refusal_stands(tmp_path):
+    p = Project(tmp_path)
+    (p.root / "tools/hook_log.py").unlink()
+    p.save(plan(approved=""))
+    code, err = p.hook()
+    assert code == 2 and "check_plan_hook: the hooks' log could not be loaded (ModuleNotFoundError" in err
+
+
+def test_a_launch_that_names_two_briefs_is_refused(tmp_path):
+    p = Project(tmp_path)
+    code, err = p.hook(prompt=f"Carry out {WRITER}, then the check {CHECK}.")
+    assert code == 2 and "names 2 briefs" in err and "A launch carries out one brief" in err
+
+
+def test_the_hook_reads_a_reader_s_brief_written_after_the_plan_check(tmp_path):
+    p = Project(tmp_path)
+    full_job(p)
+    (p.root / READ).unlink()
+    assert p.hook()[0] == 0, "the writer goes; the reader's brief waits on its document"
+    p.brief(READ, f"# Brief\n\nRead {OUTPUT}. Compare it with {SOURCE}.\n")
+    code, err = p.hook(prompt=f"Your brief: {READ}")
+    assert code == 2 and f"agent 3 (reader): the brief {READ} names a source of the document" in err
+    p.brief(READ, f"# Brief\n\nRead {OUTPUT} as a new user would.\n")
+    assert p.hook(prompt=f"Your brief: {READ}")[0] == 0
+
+
+# --- the project's settings ------------------------------------------------------
+
+def test_the_hook_is_wired_to_block_on_failure():
+    settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    entries = [e for e in settings["hooks"]["PreToolUse"]
+               if any("check_plan_hook.py" in h.get("command", "") for h in e["hooks"])]
+    assert len(entries) == 1
+    assert entries[0]["matcher"] == "Agent|Workflow"
+    assert all(h.get("onFailure") == "block" for h in entries[0]["hooks"])
+    assert "Bash(python3 tools/check_plan.py:*)" in settings["permissions"]["allow"]
+
+
+
+# --- the owner's line, the codes, and the approval's fingerprint (rules 14 to 16) ---------------
+
+def plan_module(p):
+    return load(p.root / "tools/check_plan.py")
+
+
+def test_every_agent_has_a_one_line_summary_for_the_owner(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["summary"] = "writes the parser and its tests"
+    p.save(data, fill=False)
+    out = failing(p)
+    assert "agent 2 (verifier): field 'summary' is missing: one line for the owner" in out
+    assert "agent 1 (writer): field 'summary'" not in out
+    data["agents"][1]["summary"] = "checks the parser\nagainst its tests"
+    p.save(data, fill=False)
+    assert "agent 2 (verifier): field 'summary' is \"checks the parser" in failing(p)
+
+
+@pytest.mark.parametrize("field", ["goal", "cost", "decision", "summary"])
+def test_a_code_in_what_the_owner_approves_fails(tmp_path, field):
+    p = Project(tmp_path)
+    data = plan(decisions=[dict(DECISION)])
+    if field in ("goal", "cost"):
+        data[field] = "the parser of T-046"
+        where = f"plan: {field}: the code T-046"
+    elif field == "decision":
+        data["decisions"][0]["lean"] = "Keep row 3 as it is"
+        where = "plan: decision 1, lean: the code row 3"
+    else:
+        data["agents"][1]["summary"] = "checks the fix of B12"
+        where = "agent 2 (verifier), summary: the code B12"
+    out = failing(p, data)
+    assert where in out and "rule 15" in out
+
+
+def test_a_code_in_a_brief_or_a_role_is_the_agents_own(tmp_path):
+    p = Project(tmp_path)
+    p.brief(WRITER, "# Brief: fix T-001 in the parser\n")
+    assert p.script(PLAN)[0] == 0
+
+
+def test_an_approval_holds_the_plan_as_it_was_approved(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    p.save(data, fill=False)
+    code, out = p.script(PLAN, "--approved")
+    assert code == 1 and "no approval of the owner is recorded for the plan's fingerprint" in out
+    saved = json.loads((p.root / PLAN).read_text(encoding="utf-8"))
+    for a in saved["agents"]:
+        a.setdefault("summary", "does its part")
+    (p.root / PLAN).write_text(json.dumps(saved), encoding="utf-8")
+    module = plan_module(p)
+    module.record_approval(p.root / PLAN, "Approve the plan (Recommended)", "2026-12-07T10:00:00")
+    saved = json.loads((p.root / PLAN).read_text(encoding="utf-8"))
+    assert saved["approved"] == "yes, go ahead / Approve the plan (Recommended)", "the words already there are kept"
+    assert len(saved["approvals"]) == 1
+    assert p.script(PLAN, "--approved")[0] == 0
+    assert p.hook() == (0, "")
+    saved["agents"][0]["outline"] = '"yes, that outline"'          # an answer of the owner: not a part
+    saved["decisions"] = [dict(DECISION, ruled="the two formats")]   # a new decision: a part
+    saved["cost"] = "about 900,000 tokens"
+    (p.root / PLAN).write_text(json.dumps(saved), encoding="utf-8")
+    code, out = p.script(PLAN, "--approved")
+    assert code == 1 and "the plan changed after the owner approved it" in out
+    assert "changed: cost, decision 1 (rule 16)" in out
+    code, err = p.hook()
+    assert code == 2 and "changed: cost, decision 1" in err
+    module.record_approval(p.root / PLAN, "Approve the change", "2026-12-07T11:00:00")
+    assert p.script(PLAN, "--approved")[0] == 0
+    module.record_approval(p.root / PLAN, "Approve the change", "2026-12-07T12:00:00")
+    saved = json.loads((p.root / PLAN).read_text(encoding="utf-8"))
+    assert saved["approved"] == "yes, go ahead / Approve the plan (Recommended) / Approve the change"
+    assert len(saved["approvals"]) == 3
+
+
+def test_the_fingerprint_leaves_out_the_owner_s_answers(tmp_path):
+    p = Project(tmp_path)
+    module = plan_module(p)
+    data = outside(p, reader={})
+    first = module.fingerprint(data)
+    data["agents"][2]["persona_approved"] = '"another answer"'
+    data["approved"] = "a later word"
+    data["approvals"] = [{"fingerprint": "x"}]
+    assert module.fingerprint(data) == first
+    data["agents"][2]["persona"] = "another reader"
+    assert module.fingerprint(data) != first
+    assert re.fullmatch(r"[0-9a-f]{8}", first)
+
+
+def test_the_printout_lists_the_agents_not_finished_and_ends_with_the_fingerprint(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    assert f"0 agents finished, 0 decisions ruled and 1 approval are in `{PLAN}`." in out and "2. verifier" in out
+    assert "Can start now: agent 1 (writer)." in out
+    report = p.root / "work" / TASK / "reports" / "VERIFY_parser.md"
+    report.parent.mkdir(parents=True)
+    report.write_text("# Report\n", encoding="utf-8")
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    assert f"1 agent finished, 0 decisions ruled and 1 approval are in `{PLAN}`." in out
+    assert "Can start now: agent 1 (writer)." in out
+    assert "1. writer" in out and "2. verifier" not in out
+    data = json.loads((p.root / PLAN).read_text(encoding="utf-8"))
+    last = out.rstrip().splitlines()[-1]
+    assert last == (f"The plan's fingerprint: {plan_module(p).fingerprint(data)}. It covers the whole plan but the "
+                    "answers recorded in it, its finished agents and ruled decisions included; the approval card "
+                    "carries it in its question.")
+
+
+def test_a_refusal_is_logged_and_the_launch_after_the_approval_passes(tmp_path):
+    """The hook writes its refusal to the hooks' log (tools/hook_log.py), and the pass of the same launch after it."""
+    p = Project(tmp_path)
+    shutil.copy(ROOT / "tools" / "hook_log.py", p.root / "tools" / "hook_log.py")
+    p.save(plan(approved=""))
+    assert p.hook()[0] == 2
+    p.save(plan())
+    assert p.hook()[0] == 0
+    rows = [json.loads(x) for x in (p.root / ".claude/state/hook_log.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [(r["hook"], r["result"]) for r in rows] == [("check_plan_hook", "refused"), ("check_plan_hook", "passed")]
+
+
+# --- a type built into Claude Code ----------------------------------------------------------
+
+def test_a_built_in_type_passes_with_the_owner_s_words_naming_it(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["agent_type"] = "Explore"
+    out = failing(p, data)
+    assert "field 'agent_type' is \"Explore\", not one of the project's agent types" in out
+    assert "quote their words in the field 'type_approved'" in out
+    data["agents"][0]["type_approved"] = '"use Explore to map the old parser"'
+    p.save(data)
+    code, out = p.script(PLAN, "--approved")
+    assert code == 0, out
+    assert p.hook(kind="Explore")[0] == 0
+    code, err = p.hook(kind="opus-high")
+    assert code == 2 and 'is not the type the plan' in err and '"Explore"' in err
+
+
+@pytest.mark.parametrize("words", ["", "  ", None, 3])
+def test_type_approved_holds_words(tmp_path, words):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["agent_type"] = "general-purpose"
+    data["agents"][0]["type_approved"] = words
+    assert "field 'agent_type' is \"general-purpose\", not one of the project's agent types" in failing(p, data)
+
+
+def test_type_approved_on_a_project_type_fails(tmp_path):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["type_approved"] = '"opus-high is fine"'
+    out = failing(p, data)
+    assert "field 'type_approved' is set, but \"opus-high\" is one of the project's agent types" in out
+
+
+@pytest.mark.parametrize("kind", ["web-fetch", "claude-code-guide"])
+def test_a_read_only_agent_is_not_a_plan_s_agent(tmp_path, kind):
+    p = Project(tmp_path)
+    data = plan()
+    data["agents"][0]["agent_type"] = kind
+    data["agents"][0]["type_approved"] = '"read the page"'
+    out = failing(p, data)
+    assert f"field 'agent_type' is \"{kind}\", one of Claude Code's two read-only agents" in out
+
+
+@pytest.mark.parametrize("kind", ["web-fetch", "claude-code-guide"])
+def test_the_hook_lets_a_read_only_agent_through_with_no_brief(tmp_path, kind):
+    p = Project(tmp_path)
+    assert p.hook(prompt="Read https://example.com/docs and quote the passage on hooks.", kind=kind) == (0, "")
+    code, err = p.hook(prompt="Read https://example.com/docs.", kind=kind, model="haiku")
+    assert code == 2 and "sets the model" in err
+    code, err = p.hook(prompt="Read https://example.com/docs.", kind="Explore")
+    assert code == 2 and "names no brief" in err
+
+
+def test_the_owner_s_words_on_a_built_in_type_are_in_the_printout_and_not_in_the_fingerprint(tmp_path):
+    p = Project(tmp_path, files=PLAIN_FILES)
+    data = plan()
+    data["agents"][0]["agent_type"] = "Explore"
+    data["agents"][0]["type_approved"] = '"use Explore to map the old parser"'
+    p.save(data, approve=False)
+    code, out, err = plain_words(p)
+    assert code == 0, out + err
+    assert 'It runs on a type built into Claude Code, which you named: "use Explore to map the old parser".' in out
+    module = plan_module(p)
+    first = module.fingerprint(data)
+    data["agents"][0]["type_approved"] = '"another answer"'
+    assert module.fingerprint(data) == first
+
+
+def test_the_launch_guard_s_line_of_the_owner_s_words_does_not_pass_the_plan_hook(tmp_path):
+    """With saved work orders, the plan gives a built-in type (type_approved); the launch guard's line
+    of the owner's words, which counts only without them, changes nothing here."""
+    p = Project(tmp_path)
+    line = 'Owner\'s words naming this type: "use Explore to map the old parser"'
+    code, err = p.hook(prompt=f"Carry out the brief {WRITER}.\n{line}", kind="Explore")
+    assert code == 2 and 'is not the type the plan' in err and '"Explore"' in err
+    code, err = p.hook(prompt=line, kind="Explore")
+    assert code == 2 and "names no brief" in err
+    assert p.hook(prompt=f"Carry out the brief {WRITER}.\n{line}", kind="opus-high") == p.hook(kind="opus-high")

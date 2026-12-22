@@ -1,0 +1,21 @@
+{
+  "about": "The public copy of this repository: the paths it leaves out, read by the export (python3 tools/export_public.py PUBLIC --settings scripts/public_copy.json) and by the test tests/test_public_copy.py; the left-out files whose text is not private, which the check does not compare against; and the findings of tools/privacy_check.py the owner has allowed. Each set-aside and each allowance comes with its reason.",
+  "exclude": ["records", "work", "tests/test_base_root_records.py"],
+  "not_private": {
+    "work/base-v0.2/rules_changes.md": "drafts of rule texts that the rules file and the skills now publish",
+    "tests/test_base_root_records.py": "a test left out of the copy because it reads the records; its own text is not private"
+  },
+  "allow": {
+    "lines": {
+      "e398118a3f637aad": "the card hook's own words, which the coordinator quoted in a job record",
+      "29fc0e0cba475556": "the brief template's own line, quoted in a brief",
+      "de8212eacc6c0de2": "the bullet that the skill close asks of every closed session record, which the records on main therefore carry"
+    },
+    "emails": {},
+    "keys": {},
+    "scratch_paths": {},
+    "home_paths": {},
+    "phones": {},
+    "commits": {}
+  }
+}

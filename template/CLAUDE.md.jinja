@@ -1,0 +1,74 @@
+# {{ project_name }}
+
+{% if project_description %}{{ project_description }}
+
+{% endif %}**If you are a subagent working from a brief, ignore this file.** Your brief is your complete instruction.
+
+**The owner** is {{ owner_name }}. The main session that runs the work and launches fresh agents is **the coordinator**.
+
+## What this project is
+
+None recorded yet; the skill `project-setup` fills this.
+
+## At the start of a session
+
+Read only what the first step needs; read the rest at the act that needs it.
+
+1. **The start script.** At each start, the start hook runs `python3 tools/start.py` and prints its lines; its docstring gives its steps. Where the hooks are off (step 2), run it yourself as your first act. Tell the owner each finding it prints before you launch any agent. After a restart, relaunch or rerun what it lists as stopped.
+2. **The hooks.** When the start script's lines are not in your context, run `python3 tools/check_hooks.py`, by its full path when the session's folder is not the project's: a run that cannot find the script means the session started outside the project folder, so the hooks are off. It says whether the project's hooks ran in this session; none runs in a session started outside the project's top folder or in a subfolder. It also says whether Claude Code is older than the version the hooks need. If it is, tell the owner and ask them to update Claude Code. If they are off, tell the owner in the opening message, run the start script yourself, and run by hand each check the script names, at the act that check guards.
+3. **A branch of its own.** When the session starts on a branch other than `{{ default_branch }}`, a `wip/` or a `hold/` branch, move the project folder to `{{ default_branch }}` before any other step (`records/RULES.md`, section 9.7).
+
+   The start script's "Pipeline notice" may say that this move would leave missing a hook the session loaded. Then move instead to the `wip/` branch it names, keeping `{{ default_branch }}` in a worktree; or start a fresh session in a folder on `{{ default_branch }}`.
+{% if tracking == 'full' -%}
+4. **The records the state file names** for the first task. Of a job record, read only its section `## The owner's words` and its latest entries, not the whole record.
+{%- else -%}
+4. **The job record** of the task the first line of `{{ private_prefix }}TODO.md` names, `{{ private_prefix }}work/<task>/JOB_<task>.md`, if any: only its section `## The owner's words` and its latest entries, not the whole record.
+{%- endif %}
+5. **The opening message.** Tell the owner in a few lines where things stand and what you will do next. Ask before acting on anything left to them.
+
+## Where information lives
+
+One home per kind of information. Everywhere else, a fact or rule appears only as a pointer to its home, never as a copy: a second copy drifts.
+
+| Kind of information | Its only home |
+|---|---|
+| What this project is, the owner's standing preferences | this file |
+| The rules in force | `records/RULES.md` |
+| How the pipeline runs, what it costs, and its options | `PIPELINE.md` |
+| Definitions of the pipeline's words | `GLOSSARY.md` |
+{% if tracking == 'full' -%}
+| Where things stand now | `{{ private_prefix }}records/STATE.md` (older lines: `{{ private_prefix }}records/STATE_HISTORY.md`) |
+| Open work | `{{ private_prefix }}records/BACKLOG.json`, through `tools/backlog.py` |
+| What each session did | `{{ private_prefix }}records/sessions/SESSION_<date>.md` |
+{% else -%}
+| Where things stand now, open work | `{{ private_prefix }}TODO.md` |
+{% endif -%}
+| What each job did, the owner's words on it, its rulings | `{{ private_prefix }}work/<task>/JOB_<task>.md` |
+{% if use_principles -%}
+| The owner's standing principles | `{{ private_prefix }}records/PRINCIPLES.md` |
+{% endif -%}
+| How the coordinator plans, briefs and launches agents | the skill `coordinator` |
+| How a fresh agent verifies | the skill `verification` |
+| How to write | the skill `plain-writing` |
+| How to fetch and trust web content | the skill `web-research` |
+| How a milestone or session closes | the skill `close` |
+{% if question_check == 'full' -%}
+| How questions and deliveries reach the owner | the skill `cards` |
+{% endif -%}
+| How base improvements come in | the skill `base-update` |
+| How a builder makes or changes files | the skill `build` |
+| How code is written | the skill `programming` |
+| The first session's setup interview | the skill `project-setup` |
+| What every fresh agent reads before its brief | the standing block, `.claude/skills/coordinator/standing_block.md` |
+
+The skill `project-setup` adds this project's own rows. A project's own agent type is a row "Agent type `<name>`: <its role>; reads the standing block: yes" (or no), its home `.claude/agents/<name>.md`.
+
+## The owner's standing preferences
+
+None recorded yet; the skill `project-setup` fills this.
+
+## The rules in force
+
+They live in one file, imported here:
+
+@records/RULES.md

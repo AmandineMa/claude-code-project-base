@@ -1,0 +1,178 @@
+{
+ "_about": "Settings of the close-out gate, tools/closeout.py (its docstring says what each check reads). enabled_checks names the checks that run. To drop a check, remove its code from enabled_checks and keep its settings; to restore it, add the code back. Every exempted file is listed with its reason. {work}, {todo}, {state} and the other placeholders in braces are the paths that tools/project_paths.py gives.",
+ "enabled_checks": [
+  "SF",
+  "FL",
+{%- if tracking == 'full' %}
+  "SZ",
+  "SC",
+  "BL",
+{%- if is_base %}
+  "CE",
+{%- endif %}
+{%- endif %}
+  "RS",
+  "VR",
+  "CM",
+  "SK",
+  "JS",
+  "OW",
+  "ST",
+  "VN",
+  "TN",
+  "BR",
+  "WP",
+  "AR",
+  "SU",
+  "IX",
+  "SRC"
+ ],
+ "SF": {
+  "_about": "Named files exist: the paths written in code marks in the records, briefs and reports. In the files of kept (reports and briefs, records kept as written), a missing name is read only when it is written from the project folder. elsewhere lists names that are not files of this repository, each with its reason; a missing path that git's ignore rules match (git check-ignore) is skipped without an entry, counted as ignored. plans name the files the agents of saved plans write. also_from lists more folders a path may be written from. branches names the branches where a name missing here may lie, each read locally and on origin: the default branch, which holds the tracking files, and the task branches, which hold unchecked work.",
+  "files": [
+   "CLAUDE.md",
+{%- if tracking == 'light' %}
+   "{todo}",
+{%- endif %}
+   "records/*.md",
+{%- if private_folder %}
+   "{records}/*.md",
+{%- endif %}
+{%- if tracking == 'full' %}
+   "{sessions}/*.md",
+{%- endif %}
+   "{work}/*/JOB_*.md",
+   "{work}/*/briefs/*.md",
+   "{work}/*/reports/*.md"
+  ],
+  "exempt": [
+{%- if tracking == 'full' %}
+   {"file": "{state_history}", "reason": "History: the files its older lines and closed rows name may since have been deleted."}
+{%- endif %}
+  ],
+  "removed": [],
+  "kept": [
+   "{work}/*/briefs/*.md",
+   "{work}/*/reports/*.md"
+  ],
+  "elsewhere": [
+{%- if not use_principles %}
+   {"path": "records/PRINCIPLES.md", "reason": "The register of the owner's principles, a file of the option use_principles, which this project does not set: the base's texts and its agents' reports may name it."}
+{%- if private_folder %},
+   {"path": "{records}/PRINCIPLES.md", "reason": "The same register at its place under the private folder, a file of the option use_principles, which this project does not set."}
+{%- endif %}
+{%- endif %}
+  ],
+  "plans": [
+{%- if use_work_orders %}
+   "{work}/*/PLAN_*.json"
+{%- endif %}
+  ],
+  "also_from": [],
+  "branches": [
+   "{{ default_branch }}",
+   "wip/*"
+  ]
+ },
+ "FL": {
+{%- if tracking == 'full' %}
+  "file": "{state}",
+  "pattern": "Record state: \\d{4}-\\d{2}-\\d{2} - \\S",
+  "form": "Record state: <date> - <what the next session does first>. <Whether a fresh session should take over, and why.>"
+{%- else %}
+  "file": "{todo}",
+  "pattern": "Next, first: \\S",
+  "form": "Next, first: <what the next session does first>."
+{%- endif %}
+ },
+ "SZ": {
+  "file": "{state}",
+  "words_max": 800
+ },
+ "SC": {
+  "_about": "The state file's last change: a first line changed while the rest did not, and a line taken out that is not in the history file.",
+  "file": "{state}",
+  "history": "{state_history}"
+ },
+ "BL": {
+  "file": "{backlog}"
+ },
+{%- if is_base and tracking == 'full' %}
+ "CE": {
+  "_about": "Each closed session record dated from `from` holds the heading \"## Closing entry\", and in it the bullet on the session's test failures with its list (the base's own preference, its CLAUDE.md). Off the default branch, the default branch's records are read.",
+  "folder": "{sessions}",
+  "from": "2026-12-06"
+ },
+{%- endif %}
+ "RS": {
+  "file": "records/RULES.md",
+  "lines_under": 200
+ },
+ "VR": {
+  "_about": "A change of these files raises the version number in their line 1, against their copy on the default branch. Not read while the answers file also differs from that branch (a base update renders the rules again).",
+  "files": [
+   "records/RULES.md"
+{%- if use_principles %},
+   "{records}/PRINCIPLES.md"
+{%- endif %}
+  ],
+  "branch": "{{ default_branch }}",
+  "answers": ".copier-answers.yml"
+ },
+ "CM": {
+  "file": "CLAUDE.md",
+  "lines_under": 150
+ },
+ "SK": {
+  "files": ".claude/skills/*/SKILL.md",
+  "lines_under": 500
+ },
+ "JS": {
+  "folders": "{work}/*",
+  "bytes_max": 150000
+ },
+ "OW": {
+  "_about": "Each task folder's job record opens with the section The owner's words; a continuation record (JOB_<task>_2.md and on) is not read.",
+  "folders": "{work}/*"
+ },
+ "ST": {
+  "_about": "The style script on the documents others will use. List their patterns here, e.g., \"docs/**/*.md\".",
+  "files": [],
+  "exempt": []
+ },
+ "VN": {
+  "_about": "No file name carries a version or a copy mark (_v2, _final, (1) ...): git keeps the versions. excluded_folders are not the project's own. A name that must stay is listed under exempt, with its reason: a file, or a folder whose own name is then not read.",
+  "excluded_folders": [".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox", ".venv", "venv", "node_modules"],
+  "exempt": []
+ },
+ "TN": {
+  "_about": "Task folders and record names: no task folder named by a date; BRIEF_, <TYPE>_ and CARD_ names in briefs/, reports/ and cards/; no two records share a name. A file that must keep its name is listed under exempt, with its reason.",
+  "folder": "{work}",
+  "exempt": []
+ },
+ "BR": {
+  "_about": "Each brief says which part of each record it names its agent reads: a section, an entry, lines or a field; or says to read the record whole, or that it is not to be read. files are the briefs read. The launch guard, .claude/hooks/guard_launch.py, refuses to launch an agent on a brief with a finding. A brief written before the check is listed under exempt, with its reason.",
+  "files": [
+   "{work}/*/briefs/*.md"
+  ],
+  "exempt": []
+ },
+ "WP": {
+  "_about": "No report left under its work-in-progress name (the report's name with .part added, which git ignores): its agent renames it as its last act.",
+  "folder": "{work}"
+ },
+ "AR": {
+  "_about": "Every agent this session launched on a brief of this project has finished: none is still running, stopped by a restart or paused, as tools/relaunch.py reads its transcript. Claude Code's two read-only agents are not read. An agent no longer counts once a later agent of its brief, launched after its transcript was last written, has finished, or once the owner's stop is recorded with the whole of their message or card answer that stops it (python3 tools/relaunch.py stopped AGENT_ID --words \"...\"); the note names each. Where no session or transcript is found, one line on stderr says so and the check does not fail. On by default because a close or a switch that commits while an agent works leaves its report unfiled. Not among the file checks: a report is filed while other agents run."
+ },
+ "SU": {
+  "_about": "No run of the suite is in progress, in any worktree: while it runs, the runner, tools/run_suite.py, keeps a marker in .claude/state/. A marker whose process is gone is a finding too, with how to clear it. Not among the file checks: a report may be filed while the suite runs."
+ },
+ "IX": {
+  "_about": "The table of current documents in this file, between its two marker lines, is what tools/doc_index.py writes. Run that script to bring it up to date.",
+  "file": "{work_index}"
+ },
+ "SRC": {
+  "_about": "The base's source in the answers file is an address (gh:owner/name), not a local folder, so that copier update works on any machine.",
+  "file": ".copier-answers.yml"
+ }
+}

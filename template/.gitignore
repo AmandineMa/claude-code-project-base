@@ -1,0 +1,15 @@
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Machine-local Claude Code settings and ad-hoc permission approvals
+.claude/settings.local.json
+
+# Per-session state: the hooks-on markers (.claude/hooks/session_start.py) and the
+# checkers' snapshots (tools/check_only_report_changed.py)
+.claude/state/
+
+# A report under its work-in-progress name, renamed by its agent as its last act
+# (tools/project_paths.py, IN_PROGRESS)
+*.md.part

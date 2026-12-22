@@ -1,0 +1,17 @@
+# The answers this repository's own pipeline is rendered with.
+# scripts/sync_base_pipeline.py passes this file to `copier copy --data-file`;
+# tests/test_base_root_records.py, which the public copy leaves out, fails when a root pipeline file differs from that render.
+project_name: claude-code-project-base
+project_description: The Copier template of a Claude Code project base; this repository also runs the pipeline it ships.
+owner_name: the owner
+default_branch: main
+tracking: full
+question_check: light
+use_principles: false
+use_work_orders: true
+use_frontend: false
+check_level: full
+private_folder: ""
+# Hidden in copier.yml (never asked, false in projects): it switches on the close-out gate's check that each
+# closed session record lists the session's test failures.
+is_base: true

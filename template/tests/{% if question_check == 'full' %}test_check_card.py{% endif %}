@@ -1,0 +1,304 @@
+"""Tests of tools/check_card.py and of the hook .claude/hooks/check_card_hook.py.
+
+The hook runs as Claude Code runs it, its JSON on stdin, in a temporary copy of the parts
+it reads, so a planted bad card never enters the repository. Its input has the fields of
+Claude Code's hooks page, "PreToolUse input" for AskUserQuestion; the cards are made up."""
+import json
+import pathlib
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+CHECK = ROOT / "tools" / "check_card.py"
+DETECTOR = ROOT / "tools" / "detect_codes.py"
+HOOK = ROOT / ".claude" / "hooks" / "check_card_hook.py"
+
+PF5 = {"prior_art": "Searched the records; nothing earlier.", "goal": "Pick the release day.",
+       "single": "One decision, one lean.", "narrowing": "None.", "reversal": "One word reverses it."}
+GOOD = {
+    "questions": [{
+        "question": "Shall we publish the guide on Monday or wait a week for the review?",
+        "header": "Release day",
+        "multiSelect": False,
+        "options": [
+            {"label": "Monday (recommended)", "description": "The guide is checked and ready, a week sooner than waiting."},
+            {"label": "Next week", "description": "Wait for the second reader's review."},
+        ],
+    }],
+    "glossed": [],
+    "pf5": [PF5],
+}
+
+
+def write(path, card):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(card), encoding="utf-8")
+    return path
+
+
+def check(path):
+    r = subprocess.run([sys.executable, str(CHECK), str(path)], capture_output=True, text=True)
+    return r.returncode, r.stdout
+
+
+def variant(**changes):
+    card = json.loads(json.dumps(GOOD))
+    card["questions"][0].update(changes)
+    return card
+
+
+def test_a_plain_card_passes(tmp_path):
+    code, out = check(write(tmp_path / "CARD_good.json", GOOD))
+    assert code == 0 and "flags 0" in out
+
+
+def test_codes_references_and_names_are_flagged(tmp_path):
+    card = variant(question="Under R24 and the KPI of row 12, do we keep `release_flag` as in item 3.2?")
+    code, out = check(write(tmp_path / "CARD_bad.json", card))
+    assert code == 1
+    for token in ("'R24'", "'KPI'", "'row 12'", "'release_flag'", "'3.2'"):
+        assert token in out, token
+
+
+def test_a_question_s_own_number_is_flagged(tmp_path):
+    """The owner reads a card's number as a code: the card check flags it, as the question hook does."""
+    card = options(("Go on with the parser", "Start the next step."), ("Stop here", "Close the job."))
+    card["pf5"] = [{k: "no lean" for k in PF5}]
+    card["questions"][0]["question"] = "Ship the release on Monday? (no recommendation)"
+    code, out = check(write(tmp_path / "CARD_plain.json", card))
+    assert code == 0 and "flags 0" in out
+    card["questions"][0]["question"] = "Card 4, question 1.2: ship the release on Monday? (no recommendation)"
+    code, out = check(write(tmp_path / "CARD_numbered.json", card))
+    assert code == 1 and "'1.2' in q1.question" in out and "'Card 4' in q1.question" in out
+
+
+def test_paths_and_versions_pass(tmp_path):
+    card = variant(question="Is the count of weekly users met in `docs/guide.md` version 2.1?")
+    assert check(write(tmp_path / "CARD_paths.json", card))[0] == 0
+
+
+def test_a_glossed_code_fails_and_its_entry_is_reported(tmp_path):
+    """A message holds no internal code, even with its meaning beside it (records/RULES.md, section 2)."""
+    card = variant(question="Is the KPI, the count of weekly users, met in `docs/guide.md` version 2.1?")
+    card["glossed"] = ["KPI"]
+    code, out = check(write(tmp_path / "CARD_glossed.json", card))
+    assert code == 1 and "CODE 'KPI' in q1.question" in out and "GLOSSED 'KPI' in glossed" in out
+    assert "even with its meaning beside it" in out
+
+
+def test_a_card_with_no_codes_passes_with_or_without_the_old_field(tmp_path):
+    card = json.loads(json.dumps(GOOD))
+    assert card["glossed"] == []
+    assert check(write(tmp_path / "CARD_empty.json", card))[0] == 0
+    del card["glossed"]
+    assert check(write(tmp_path / "CARD_none.json", card))[0] == 0
+
+
+def test_missing_or_incomplete_pf5_is_flagged(tmp_path):
+    card = json.loads(json.dumps(GOOD))
+    del card["pf5"]
+    code, out = check(write(tmp_path / "CARD_nopf.json", card))
+    assert code == 1 and "PF5" in out
+    card["pf5"] = [dict(PF5, goal="")]
+    code, out = check(write(tmp_path / "CARD_halfpf.json", card))
+    assert code == 1 and "goal" in out
+
+
+def test_a_messages_gloss_comment_lets_no_code_pass(tmp_path):
+    msg = tmp_path / "MESSAGE.md"
+    msg.write_text("<!-- glossed: SLA -->\n## 1. Where things stand\n\nThe SLA, our reply time, holds.\n",
+                   encoding="utf-8")
+    code, out = check(msg)
+    assert code == 1 and "GLOSSED 'SLA' in message" in out and "CODE 'SLA' in message" in out
+    msg.write_text("## Where things stand\n\nThe SLA holds.\n", encoding="utf-8")
+    assert check(msg)[0] == 1
+    msg.write_text("## 1. Where things stand\n\nOur reply time holds.\n", encoding="utf-8")
+    assert check(msg)[0] == 0
+
+
+def test_card_check_without_its_detector_exits_2(tmp_path):
+    (tmp_path / "tools").mkdir()
+    shutil.copy(CHECK, tmp_path / "tools" / "check_card.py")
+    card = write(tmp_path / "CARD_good.json", GOOD)
+    r = subprocess.run([sys.executable, str(tmp_path / "tools" / "check_card.py"), str(card)],
+                       capture_output=True, text=True)
+    assert r.returncode == 2 and "cannot be loaded" in r.stdout
+
+
+def test_card_check_without_its_lean_check_exits_2(tmp_path):
+    (tmp_path / "tools").mkdir()
+    for src in (CHECK, DETECTOR, DETECTOR.with_name("code_allow.txt"), DETECTOR.with_name("project_paths.py")):
+        shutil.copy(src, tmp_path / "tools" / src.name)
+    card = write(tmp_path / "CARD_good.json", GOOD)
+    r = subprocess.run([sys.executable, str(tmp_path / "tools" / "check_card.py"), str(card)],
+                       capture_output=True, text=True)
+    assert r.returncode == 2 and "lean check" in r.stdout and "cannot be loaded" in r.stdout
+
+
+def options(*pairs):
+    return variant(options=[{"label": label, "description": text} for label, text in pairs])
+
+
+def test_a_lean_without_its_reason_is_flagged(tmp_path):
+    card = options(("Monday (recommended)", "The guide is checked and ready."),
+                   ("Next week", "Wait for the second reader's review."))
+    code, out = check(write(tmp_path / "CARD_noreason.json", card))
+    assert code == 1 and "LEAN 'Monday' in q1.option1.description" in out
+
+
+def test_a_question_with_no_recommended_option_is_flagged(tmp_path):
+    card = options(("Monday", "The guide ships sooner than next week."), ("Next week", "Wait for the review."))
+    code, out = check(write(tmp_path / "CARD_nolean.json", card))
+    assert code == 1 and "LEAN '(recommended)' in q1.options" in out
+
+
+def test_a_question_that_asks_no_lean_is_exempt(tmp_path):
+    """It says so twice: "(no recommendation)" in its text, which the question hook reads, and its pf5."""
+    card = options(("Go on with the parser", "Start the next step."), ("Stop here", "Close the job."))
+    card["questions"][0]["question"] = "How shall we go on? (no recommendation)"
+    card["pf5"] = [{k: "no lean" for k in PF5}]
+    assert check(write(tmp_path / "CARD_nolean_ok.json", card))[0] == 0
+    card["questions"][0]["question"] = "How shall we go on?"
+    code, out = check(write(tmp_path / "CARD_nolean_unmarked.json", card))
+    assert code == 1 and "LEAN '(recommended)' in q1.options" in out
+    card["questions"][0]["question"] = "How shall we go on? (no recommendation)"
+    card["pf5"] = [dict({k: "no lean" for k in PF5}, goal="Pick the next step.")]
+    code, out = check(write(tmp_path / "CARD_halfnolean.json", card))
+    assert code == 1 and "LEAN" in out
+
+
+def test_look_alike_reasons_pass(tmp_path):
+    cases = [
+        # a clear part of the other label ("rename"), as in the card format's example
+        (("Keep them (recommended)", "Old reports keep working; the rename moves to the next release."),
+         ("Rename now", "Old reports break until their owners update them.")),
+        # the other label whole, in another letter case, and the mark in capitals
+        (("Monday (Recommended)", "The checks are done, so waiting until next week gains nothing."),
+         ("Next week", "Wait for the review.")),
+        # a comparison, with no option named
+        (("Monday (recommended)", "Readers get the guide now rather than in seven days."),
+         ("Next week", "Wait for the review.")),
+        (("Monday (recommended)", "Ship it, instead of holding a finished guide."), ("Next week", "Wait.")),
+        # the second of three other options named
+        (("Monday (recommended)", "The checks are done; Friday's slot is already taken."),
+         ("Tuesday", "One day later."), ("Friday", "End of the week."), ("Next month", "After the audit.")),
+    ]
+    for n, pairs in enumerate(cases):
+        code, out = check(write(tmp_path / f"CARD_alike{n}.json", options(*pairs)))
+        assert code == 0, (pairs, out)
+
+
+def test_a_word_both_labels_share_is_not_a_reason(tmp_path):
+    card = options(("Keep old names (recommended)", "The names stay as readers know them."),
+                   ("Keep new names", "The names match the new export."))
+    code, out = check(write(tmp_path / "CARD_shared.json", card))
+    assert code == 1 and "LEAN" in out
+
+
+def test_bad_input_exits_2(tmp_path):
+    bad = tmp_path / "CARD_x.json"
+    bad.write_text("{\"no\": 1}", encoding="utf-8")
+    assert check(bad)[0] == 2
+
+
+def project(tmp_path):
+    for src, rel in ((HOOK, ".claude/hooks/check_card_hook.py"), (CHECK, "tools/check_card.py"),
+                     (DETECTOR, "tools/detect_codes.py"), (ROOT / "tools" / "lean_check.py", "tools/lean_check.py"),
+                     (DETECTOR.with_name("code_allow.txt"), "tools/code_allow.txt"),
+                     (DETECTOR.with_name("project_paths.py"), "tools/project_paths.py"),
+                     (DETECTOR.with_name("hook_log.py"), "tools/hook_log.py")):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(src, tmp_path / rel)
+    return tmp_path / ".claude/hooks/check_card_hook.py"
+
+
+def hook(path, payload):
+    data = payload if isinstance(payload, str) else json.dumps(payload)
+    r = subprocess.run([sys.executable, str(path)], input=data, capture_output=True, text=True)
+    return r.returncode, r.stderr
+
+
+def ask(card):
+    return {"hook_event_name": "PreToolUse", "tool_name": "AskUserQuestion",
+            "tool_input": {"questions": card["questions"]}}
+
+
+def test_hook_lets_a_saved_checked_card_through(tmp_path):
+    h = project(tmp_path)
+    write(tmp_path / "work/release/cards/CARD_release_day.json", GOOD)
+    assert hook(h, ask(GOOD)) == (0, "")
+
+
+def test_hook_refuses_questions_no_card_holds(tmp_path):
+    h = project(tmp_path)
+    write(tmp_path / "work/release/cards/CARD_release_day.json", GOOD)
+    other = variant(question=GOOD["questions"][0]["question"] + " Changed after the check.")
+    code, err = hook(h, ask(other))
+    assert code == 2 and "no card file" in err
+
+
+def test_hook_ignores_cards_outside_task_folders(tmp_path):
+    h = project(tmp_path)
+    write(tmp_path / "cards/CARD_release_day.json", GOOD)
+    assert hook(h, ask(GOOD))[0] == 2
+
+
+def test_hook_refuses_a_saved_card_that_fails_the_check(tmp_path):
+    h = project(tmp_path)
+    bad = variant(question="Under R24, do we keep the round?")
+    write(tmp_path / "work/release/cards/CARD_bad.json", bad)
+    code, err = hook(h, ask(bad))
+    assert code == 2 and "does not pass" in err
+
+
+def test_hook_does_not_touch_other_tools(tmp_path):
+    h = project(tmp_path)
+    assert hook(h, {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "ls"}})[0] == 0
+
+
+def test_hook_that_fails_refuses(tmp_path):
+    code, err = hook(project(tmp_path), "not json")
+    assert code == 2 and "hook itself failed" in err
+
+
+def test_a_check_that_outlasts_its_limit_refuses_and_names_the_limit(tmp_path):
+    h = project(tmp_path)
+    text = h.read_text(encoding="utf-8")
+    assert text.count("CHECK_SECONDS = 20") == 1
+    h.write_text(text.replace("CHECK_SECONDS = 20", "CHECK_SECONDS = 1"), encoding="utf-8")
+    (tmp_path / "tools/check_card.py").write_text("import time\ntime.sleep(10)\n", encoding="utf-8")
+    write(tmp_path / "work/release/cards/CARD_release_day.json", GOOD)
+    code, err = hook(h, dict(ask(GOOD), session_id="s1"))
+    assert code == 2 and ("the plain-words check of the card file work/release/cards/CARD_release_day.json did not end "
+                          "within 1 seconds, the hook's own limit") in err
+    rows = [json.loads(x) for x in (tmp_path / ".claude/state/hook_log.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [(x["hook"], x["result"]) for x in rows] == [("check_card_hook", "refused")]
+
+
+def test_a_card_file_that_cannot_be_read_is_named(tmp_path):
+    h = project(tmp_path)
+    (tmp_path / "work/release/cards").mkdir(parents=True)
+    (tmp_path / "work/release/cards/CARD_broken.json").write_text('{"questions": [', encoding="utf-8")
+    (tmp_path / "work/release/cards/CARD_list.json").write_text("[]", encoding="utf-8")
+    code, err = hook(h, ask(GOOD))
+    assert code == 2 and "These card files could not be read, so they were not compared:" in err
+    assert "- work/release/cards/CARD_broken.json (JSONDecodeError: " in err
+    assert "- work/release/cards/CARD_list.json (not a JSON object)" in err
+    write(tmp_path / "work/release/cards/CARD_release_day.json", GOOD)
+    assert hook(h, ask(GOOD)) == (0, ""), "the card that holds the questions still passes"
+
+
+def test_a_log_that_cannot_be_loaded_is_said(tmp_path):
+    h = project(tmp_path)
+    (tmp_path / "tools/hook_log.py").write_text("raise RuntimeError('planted fault')\n", encoding="utf-8")
+    write(tmp_path / "work/release/cards/CARD_release_day.json", GOOD)
+    assert hook(h, ask(GOOD)) == (0, "check_card_hook: the hooks' log could not be loaded (RuntimeError: planted "
+                                     "fault), so this pass is not logged.\n")
+
+
+def test_hook_registered_on_askuserquestion():
+    hooks = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))["hooks"]
+    groups = [g for g in hooks["PreToolUse"] if g.get("matcher") == "AskUserQuestion"]
+    entries = [h for g in groups for h in g["hooks"] if "check_card_hook.py" in h["command"]]
+    assert entries and entries[0].get("onFailure") == "block"

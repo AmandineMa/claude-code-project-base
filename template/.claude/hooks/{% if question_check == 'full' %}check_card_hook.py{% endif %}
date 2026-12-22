@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""PreToolUse hook on AskUserQuestion: a question reaches the owner only from a saved,
+checked card.
+
+The questions go through only if a card file saved in a task folder,
+work/<task>/cards/CARD_<name>.json, holds exactly the same questions and passes the
+plain-words check tools/check_card.py, its pre-flight answers ("pf5") included.
+
+Reads the hook's JSON on stdin (tool_name, tool_input). Exit 0: the questions go
+through. Exit 2: they are refused, the reason on stderr, which Claude Code gives back to
+Claude (exit code 2 on PreToolUse blocks the tool call). Each refusal is written to the hooks' log, tools/hook_log.py, whose counts the close prints.
+
+This hook fails closed: any failure inside it exits 2, and its entry in
+.claude/settings.json sets "onFailure": "block" so that a hook that cannot start or
+times out also refuses. Its plain-words check runs within CHECK_SECONDS, under the 30 seconds
+of that entry: past it, the hook refuses and its reason names the limit. A card file that
+cannot be read is named in the refusal; when the hooks' log cannot be loaded, the error output
+says so. It covers question cards, not plain messages.
+"""
+import glob
+import io
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+CHECK = ROOT / "tools" / "check_card.py"
+CHECK_SECONDS = 20   # under the 30 seconds that .claude/settings.json gives this hook
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "tools"))
+
+
+def cards():
+    """The pattern of the saved cards, in the work folder."""
+    import project_paths as paths  # the work folder: work/, or under the private folder
+    return f"{paths.work()}/*/cards/CARD_*.json"
+
+
+def key(questions):
+    return [(str(q.get("question", "")).strip(), str(q.get("header", "")).strip(), bool(q.get("multiSelect", False)),
+             [(str(o.get("label", "")).strip(), str(o.get("description", "")).strip()) for o in q.get("options", [])])
+            for q in questions]
+
+
+def log(data, reason):
+    """Write the refusal, or a pass after one, to the hooks' log (tools/hook_log.py, record(), which says a failed
+    write itself). A log that cannot be loaded is said on the error output; it never changes the hook's answer."""
+    try:
+        tools = ROOT / "tools"
+        if str(tools) not in sys.path:
+            sys.path.insert(0, str(tools))
+        import hook_log
+    except Exception as error:
+        print(f"check_card_hook: the hooks' log could not be loaded ({type(error).__name__}: {error}), so this "
+              f"{'refusal' if reason else 'pass'} is not logged.", file=sys.stderr)
+        return
+    hook_log.record("check_card_hook", data, reason, ROOT)
+
+
+def refuse(data, reason):
+    log(data, reason)
+    print(reason, file=sys.stderr)
+    return 2
+
+
+def main():
+    import project_paths as paths  # the work folder, for the refusal's words
+    data = json.load(sys.stdin)
+    if data.get("tool_name") != "AskUserQuestion":
+        return 0
+    asked = key((data.get("tool_input") or {}).get("questions") or [])
+    unread = []
+    for f in sorted(glob.glob(str(ROOT / cards()))):
+        rel = os.path.relpath(f, ROOT)
+        try:
+            with open(f, encoding="utf-8") as fh:
+                card = json.load(fh)
+        except (ValueError, OSError) as error:
+            unread.append(f"- {rel} ({type(error).__name__}: {error})")
+            continue
+        if not isinstance(card, dict):
+            unread.append(f"- {rel} (not a JSON object)")
+            continue
+        if key(card.get("questions") or []) != asked:
+            continue
+        try:
+            r = subprocess.run([sys.executable, str(CHECK), f], capture_output=True, text=True, timeout=CHECK_SECONDS)
+        except subprocess.TimeoutExpired:
+            return refuse(data, f"Refused by the card hook: the plain-words check of the card file {rel} did not end "
+                                f"within {CHECK_SECONDS} seconds, the hook's own limit. Run python3 tools/check_card.py "
+                                f"{rel} to see where it hangs, and put the questions again once it says flags 0.")
+        if r.returncode == 0:
+            log(data, None)
+            return 0
+        return refuse(data, f"Refused by the card hook: the card file {rel} does not pass the plain-words check "
+              f"(exit {r.returncode}). Rewrite what it flags in plain words, and run "
+              f"python3 tools/check_card.py {rel} until it says flags 0.\n"
+              + r.stdout[-1500:])
+    return refuse(data, "Refused by the card hook: no card file in a task folder's cards/ holds exactly these questions. "
+          f"Save the card as JSON with its pre-flight answers (pf5) in {paths.work()}/<task>/cards/CARD_<name>.json, "
+          "run python3 tools/check_card.py on it until it says flags 0, then put exactly its questions."
+          + ("\nThese card files could not be read, so they were not compared:\n" + "\n".join(unread) if unread else ""))
+
+
+if __name__ == "__main__":
+    RAW = b""
+    try:
+        RAW = sys.stdin.buffer.read()
+        sys.stdin = io.StringIO(RAW.decode("utf-8"))
+        code = main()
+    except Exception as error:  # its own error: a "fault" line in the hooks' log, said, its event's code
+        print(f"Refused by the card hook: the hook itself failed ({type(error).__name__}: {error}).",
+              file=sys.stderr)
+        try:
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
+            import hook_log
+            code = hook_log.fault("check_card_hook", RAW, error, default=2)
+        except Exception as again:  # the log's module failed too: both errors are said, never swallowed
+            print(f"check_card_hook: the hook itself failed ({type(error).__name__}: {error}), and so did the hooks' "
+                  f"log ({type(again).__name__}: {again}).", file=sys.stderr)
+            code = 2
+    sys.exit(code)

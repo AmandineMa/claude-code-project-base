@@ -1,0 +1,42 @@
+# Words that tools/detect_codes.py does not flag as codes: words the owner reads without a gloss.
+# One per line: the word, then, after two spaces or more, why it passes. A line that starts with # is a comment.
+# The skill project-setup asks the owner which of these they read. Add a word only when the owner has said
+# they know it (reason "the owner reads it"); remove a word they do not read.
+I  the pronoun
+OK  a plain word
+AM  a time of day
+PM  a time of day
+UTC  a time zone
+PASS  a script's verdict word
+PASSED  a script's verdict word
+FAIL  a script's verdict word
+FAILED  a script's verdict word
+FIT  a verifier's verdict word (the skill verification)
+NOT  a verifier's verdict word (the skill verification)
+WITH  a verifier's verdict word (the skill verification)
+CORRECTIONS  a verifier's verdict word (the skill verification)
+KB  a unit of size
+MB  a unit of size
+GB  a unit of size
+VERDICT  the head of a script's verdict line
+TODO  the project's table of open work
+README  a project's front page
+AI  a common abbreviation
+API  a common abbreviation
+CI  a common abbreviation
+CLI  a common abbreviation
+CSS  a common abbreviation
+CSV  a common abbreviation
+HTML  a common abbreviation
+HTTP  a common abbreviation
+HTTPS  a common abbreviation
+ID  a common abbreviation
+JSON  a common abbreviation
+PDF  a common abbreviation
+PR  a common abbreviation
+SQL  a common abbreviation
+UI  a common abbreviation
+URL  a common abbreviation
+UTF-8  a common abbreviation
+XML  a common abbreviation
+YAML  a common abbreviation

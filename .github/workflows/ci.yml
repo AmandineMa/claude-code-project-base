@@ -1,0 +1,33 @@
+name: template
+on:
+  push:
+    branches: [main]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install copier pytest
+      - run: git config --global user.email ci@example.com && git config --global user.name ci
+      - run: python3 -m pytest -q tests
+  # The switch test in a clone that holds one commit, GitHub's default checkout. It shows whether
+  # the switch test needs the full history that the job above fetches (test 2 (b)
+  # of work/base-v0.2/reports/VERIFY_testgaps.md; the pipeline checker's finding 15).
+  switch-at-depth-1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install copier pytest
+      - run: git config --global user.email ci@example.com && git config --global user.name ci
+      - run: git rev-list --count HEAD
+      - run: python3 -m pytest -q tests/test_render.py -k switch_tracking

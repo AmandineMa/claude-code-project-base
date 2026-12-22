@@ -1,0 +1,100 @@
+# Copier template: a Claude Code project base.
+# New project:   copier copy gh:AmandineMa/claude-code-project-base <folder>
+# Later updates: copier update   (run inside the project; review the diff)
+_subdirectory: template
+_templates_suffix: .jinja
+_min_copier_version: "9.0.0"
+_answers_file: .copier-answers.yml
+# Files the project owns once written: its live records, its own allow lists and the commands of its suite.
+# An update never rewrites them.
+_skip_if_exists:
+  - "{{ private_prefix }}records/STATE.md"
+  - "{{ private_prefix }}records/STATE_HISTORY.md"
+  - "{{ private_prefix }}records/BACKLOG.json"
+  - "{{ private_prefix }}records/PRINCIPLES.md"
+  - "{{ private_prefix }}TODO.md"
+  - "{{ private_prefix }}code_allow.txt"
+  - tools/security_allow.json
+  - tools/suite.json
+
+project_name:
+  type: str
+  help: Project name (one line, e.g., "billing-service")
+  validator: "{% if not project_name.strip() %}Required{% endif %}"
+
+project_description:
+  type: str
+  help: One sentence - what this project is for
+  default: ""
+
+owner_name:
+  type: str
+  help: How Claude names the person who decides (e.g., "the lead", or a first name)
+  default: the owner
+
+default_branch:
+  type: str
+  help: The branch that holds finished work
+  default: main
+
+tracking:
+  type: str
+  help: How unfinished work is tracked between sessions
+  choices:
+    "full - records/STATE.md + records/BACKLOG.json kept by tools/backlog.py, session records; for a project whose sessions the owner wants to look back on": full
+    "light - one TODO.md table, about 100 tokens less at each start, no session records; for when no history of the sessions is needed": light
+  default: full
+
+question_check:
+  type: str
+  help: Question check - how each question to the owner is checked before they see it. In both choices, a hook checks its plain words and the reason for its lean.
+  choices:
+    "light - the hook alone, with no extra agent or wait; for when a question needs no check of its facts before the owner sees it": light
+    "full - the hook, and first a saved card: the question saved as a file, with its answers to the proposal checklist, whose facts a fresh agent checks once (adds a skill, a script and a hook); for when the owner wants each question's facts checked first, at one agent and a wait per question": full
+  # A project made when the base asked use_cards keeps that answer through copier update: true gives full, false light.
+  default: "{{ 'full' if use_cards | default(false) else 'light' }}"
+
+use_principles:
+  type: bool
+  help: Principles register - a versioned list of the owner's standing principles, read with every proposal. Choose it when the owner holds stances that every proposal should be weighed against, e.g., prefer an existing standard to a new term; each principle adds to the reading. Without it, principles sit among the preferences in CLAUDE.md.
+  default: false
+
+use_work_orders:
+  type: bool
+  help: Saved work orders - before any agent is launched, the job's plan is saved as a file the owner approved, and a hook refuses a launch the plan does not name (adds a script, a hook and a section of the coordinator skill). Keep it on when no agent should run outside a plan the owner approved; turn it off to spare the coordinator the time the file takes, and nothing then checks a launch against the plan. A small job can run in quick mode with the owner's word.
+  default: true
+
+use_frontend:
+  type: bool
+  help: Frontend part - the rules and examples of the programming skill for a frontend written in TypeScript with React (adds one file to the skill). Choose it when the project has such a frontend, or will have one. Without it, the skill holds its main file and its Python part, which every project gets.
+  default: false
+
+check_level:
+  type: str
+  help: Check level - which fresh agents check a job's work, by default. A lighter level costs fewer tokens, and less of the work is checked. A job can run another level when the owner approves it for that job.
+  choices:
+    "full - a verifier, and a reader for a document others read; one correction round; then a delta check, and a new reader for such a document; for work that others rely on": full
+    "verifier - a verifier and one correction round; no reader and no delta check; for work judged against its sources, e.g., code, more than by its readers": verifier
+    "reader - a reader of a document others read, and one correction round; no verifier and no delta check, so other work gets no fresh check; for documents whose readers matter more than their sources": reader
+    "maker - no fresh check: only the agent that does the work runs; the coordinator runs the tests, lint and the close-out gate on it; the fewest tokens, for work the tests and lint can judge alone": maker
+  default: full
+
+private_folder:
+  type: str
+  help: Private folder - one folder name (e.g., "data") where the project keeps its personal data, its job records, its to-do and state files, the register of the owner's principles and its own allowed words. Give one for a project with a private part, or for a published project that keeps private how it was built. Such a project works in a private repository, and tools/export_public.py commits a copy without the folder in a separate public repository. Leave empty for a project that is public as a whole.
+  default: ""
+  validator: "{% if private_folder and not (private_folder | regex_search('^[A-Za-z0-9][A-Za-z0-9_-]*$')) %}One folder name: letters, digits, '_' and '-', starting with a letter or digit{% endif %}"
+
+# Computed, never asked: the prefix of the live files' paths, "" or "<private_folder>/".
+private_prefix:
+  type: str
+  when: false
+  default: "{{ private_folder ~ '/' if private_folder else '' }}"
+
+# Never asked, false in every project: base_answers.yml sets it for the base's own render. It switches on
+# one check there alone: the close-out gate's check that a closed session record's closing entry lists the
+# session's test failures (tools/closeout.json), with that check in the table of rule holders.
+is_base:
+  type: bool
+  when: false
+  default: false
